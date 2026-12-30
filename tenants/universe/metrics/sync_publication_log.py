@@ -10,6 +10,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
+import stat
+import tempfile
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -207,11 +210,29 @@ def merge_rows(existing: Iterable[Dict[str, str]], incoming: Iterable[Dict[str, 
 
 
 def write_rows(rows: List[Dict[str, str]]) -> None:
+    """Write the publication log atomically to avoid leaving a truncated CSV."""
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with LOG_PATH.open("w", encoding="utf-8-sig", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=LOG_FIELDS, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
+    existing_mode = stat.S_IMODE(LOG_PATH.stat().st_mode) if LOG_PATH.exists() else None
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f".{LOG_PATH.name}.", suffix=".tmp", dir=str(LOG_PATH.parent)
+    )
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8-sig", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=LOG_FIELDS, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+            handle.flush()
+            os.fsync(handle.fileno())
+        if existing_mode is not None:
+            os.chmod(temp_path, existing_mode)
+        os.replace(temp_path, LOG_PATH)
+    except BaseException:
+        try:
+            temp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def sync_publication_log(dry_run: bool = False) -> int:
