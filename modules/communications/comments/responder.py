@@ -79,16 +79,8 @@ class UniverseResponder:
             "La energía del momento resonó en otra galaxia.",
         ]
 
-        # Phrases that would make the response sound institutional, preachy, or unsafe
-        self.forbidden_phrases = [
-            "deberíamos", "debería", "deberías", "deberían",
-            "es importante que", "es necesario que", "hay que",
-            "tenemos que", "uno debe", "se debería",
-            "diagnosticar", "diagnóstico", "consejo", "aconsejar",
-            "terapia", "terapéutico", "lección", "moraleja",
-            "respecto a", "en cuanto a", " según estudios",
-            "según la ciencia", "demuestra que", "indica que",
-        ]
+        # La política compartida de modules.communications.policy es la única
+        # fuente de reglas de calidad. No mantener una segunda lista local.
 
     def _context_value(self, context: Dict[str, Any], *keys: str) -> str:
         """Read canonical context while tolerating legacy fixture keys."""
@@ -325,10 +317,7 @@ class UniverseResponder:
 
     def _passes_quality(self, text: str) -> bool:
         """Valida tono, longitud y ausencia de claims antes de publicar."""
-        return check_response(
-            text,
-            extra_forbidden=self.forbidden_phrases,
-        ).ok
+        return check_response(text).ok
 
 
     def _is_low_signal(self, comment: str) -> bool:
@@ -469,10 +458,7 @@ class UniverseResponder:
             is_rev = (decision == "review")
             response_text = self._generate_omniroute_response(publication_context, comment, is_review=is_rev)
             if response_text:
-                quality = check_response(
-                    response_text,
-                    extra_forbidden=self.forbidden_phrases,
-                )
+                quality = check_response(response_text)
                 if not quality.ok:
                     response_text = None
                     decision = "review"

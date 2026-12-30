@@ -68,3 +68,25 @@ def test_risky_brand_mention_is_held_for_human_review_without_brand_signal():
     assert result["decision"] == "review"
     assert result["comment_type"] == "brand_mention_risky"
     assert result["response"] is None
+
+
+def test_responder_usa_la_politica_compartida_sin_reglas_duplicadas():
+    from modules.communications.policy import check_response
+
+    responder = UniverseResponder(tenant_id="universe")
+    candidate = "Según estudios, el drama nunca descansa."
+    decision = check_response(candidate)
+
+    assert "forbidden_phrase" in decision.flags
+    assert responder._passes_quality(candidate) is decision.ok
+    assert not hasattr(responder, "forbidden_phrases")
+
+
+def test_responder_y_politica_compartida_aceptan_el_mismo_remate():
+    from modules.communications.policy import check_response
+
+    responder = UniverseResponder(tenant_id="universe")
+    candidate = "El drama cobra entrada y no acepta tarjeta."
+
+    assert responder._passes_quality(candidate) is True
+    assert check_response(candidate).ok is True
