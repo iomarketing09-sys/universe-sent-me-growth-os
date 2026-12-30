@@ -17,11 +17,15 @@ Alcance e impresiones por publicación ya no existen en la API: se registran en
 """
 
 import csv
+
+from modules.identity.config import resolve_config_path
 import hashlib
 import json
 import os
 import re
 import shutil
+import stat
+import tempfile
 import time
 import uuid
 import requests
@@ -443,6 +447,73 @@ def normalize_snapshot_log(tenant_id: str, backup: bool = True) -> Dict[str, Any
     }
 
 
+def backfill_total_interactions(
+    tenant_id: str,
+    backup: bool = True,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    """Rellena ``total_interactions`` desde sus componentes públicos.
+
+    Solo modifica filas ``Captured`` de Facebook donde el total está en cero
+    pero reacciones, comentarios o shares sí tienen actividad. No toca filas
+    de otras plataformas, filas sin componentes ni totales ya calculados.
+    """
+    log_path = get_snapshot_log_path(tenant_id)
+    if not log_path.exists():
+        return {'changed': 0, 'scanned': 0, 'backup': '', 'dry_run': dry_run}
+
+    real_path = log_path.resolve()
+    with real_path.open('r', encoding='utf-8-sig', newline='') as f:
+        reader = csv.DictReader(f)
+        fieldnames = reader.fieldnames or []
+        rows = list(reader)
+
+    required = {'platform', 'status', 'reactions', 'comments', 'shares', 'total_interactions'}
+    missing = required - set(fieldnames)
+    if missing:
+        raise ValueError(f'Ledger sin columnas requeridas: {sorted(missing)}')
+
+    changed = 0
+    for row in rows:
+        if (row.get('platform') or '').strip().lower() != 'facebook':
+            continue
+        if (row.get('status') or '').strip() != SnapshotStatus.CAPTURED.value:
+            continue
+        if _to_int(row.get('total_interactions')) != 0:
+            continue
+        derived = sum(
+            _to_int(row.get(name)) for name in ('reactions', 'comments', 'shares')
+        )
+        if derived <= 0:
+            continue
+        row['total_interactions'] = str(derived)
+        changed += 1
+
+    backup_path = ''
+    if changed and not dry_run:
+        if backup:
+            suffix = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+            target = real_path.with_name(
+                f'{real_path.stem}.pre-total-interactions-{suffix}.csv.bak'
+            )
+            shutil.copy2(real_path, target)
+            backup_path = str(target)
+
+        temp_path = real_path.with_name(f'.{real_path.name}.total-interactions.tmp')
+        with temp_path.open('w', encoding='utf-8-sig', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=fieldnames, lineterminator='\n')
+            writer.writeheader()
+            writer.writerows(rows)
+        os.replace(temp_path, real_path)
+
+    return {
+        'changed': changed,
+        'scanned': len(rows),
+        'backup': backup_path,
+        'dry_run': dry_run,
+    }
+
+
 def save_snapshot_log(tenant_id: str, snapshots: List[MetricsSnapshot]) -> None:
     log_path = get_snapshot_log_path(tenant_id)
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -455,11 +526,28 @@ def save_snapshot_log(tenant_id: str, snapshots: List[MetricsSnapshot]) -> None:
         shutil.copy2(real_path, backup)
         print(f"Warning: ledger incompatible respaldado en {backup}")
 
-    with real_path.open('w', encoding='utf-8-sig', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=SNAPSHOT_LOG_FIELDS, lineterminator='\n')
-        writer.writeheader()
-        for snap in snapshots:
-            writer.writerow(snap.to_dict())
+    existing_mode = stat.S_IMODE(real_path.stat().st_mode) if real_path.exists() else None
+    fd, temp_name = tempfile.mkstemp(
+        prefix=f'.{real_path.name}.', suffix='.tmp', dir=str(real_path.parent)
+    )
+    temp_path = Path(temp_name)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8-sig', newline='') as f:
+            writer = csv.DictWriter(f, fieldnames=SNAPSHOT_LOG_FIELDS, lineterminator='\n')
+            writer.writeheader()
+            for snap in snapshots:
+                writer.writerow(snap.to_dict())
+            f.flush()
+            os.fsync(f.fileno())
+        if existing_mode is not None:
+            os.chmod(temp_path, existing_mode)
+        os.replace(temp_path, real_path)
+    except BaseException:
+        try:
+            temp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def _dedupe_rank(snapshot: MetricsSnapshot):
@@ -1093,6 +1181,7 @@ def capture_snapshot(tenant_id: str, snapshot: MetricsSnapshot,
             snapshot.reactions = counts_result.get('reactions', {}).get('summary', {}).get('total_count', 0)
             snapshot.comments = counts_result.get('comments', {}).get('summary', {}).get('total_count', 0)
             snapshot.shares = counts_result.get('shares', {}).get('count', 0)
+            snapshot.total_interactions = snapshot.reactions + snapshot.comments + snapshot.shares
         
         # 2. Reactions breakdown
         try:
@@ -1329,7 +1418,7 @@ def _read_env_value(path: Path, key: str) -> str:
 
 def _tenant_page_id(tenant_dir: Path) -> str:
     try:
-        config = json.loads((tenant_dir / "config.json").read_text(encoding="utf-8"))
+        config = json.loads(resolve_config_path(tenant_dir).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return ""
     return str((config.get("meta") or {}).get("page_id") or "")
@@ -1458,7 +1547,7 @@ if __name__ == '__main__':
     
     if len(sys.argv) < 2:
         print("Uso: python3 -m modules.intelligence.metrics_snapshot <tenant_id|--all-tenants> <comando>")
-        print("Comandos: schedule, capture, validate, list, normalize, dedupe")
+        print("Comandos: schedule, capture, validate, list, normalize, dedupe, backfill-interactions")
         sys.exit(1)
     
     if sys.argv[1] == '--all-tenants':
@@ -1470,7 +1559,7 @@ if __name__ == '__main__':
         tenant_ids = [sys.argv[1]]
     
     if len(sys.argv) < 3:
-        print("Comando requerido: schedule, capture, validate, list, normalize, dedupe")
+        print("Comando requerido: schedule, capture, validate, list, normalize, dedupe, backfill-interactions")
         sys.exit(1)
     
     cmd = sys.argv[2]
@@ -1486,6 +1575,12 @@ if __name__ == '__main__':
         elif cmd == 'normalize':
             result = normalize_snapshot_log(tenant)
             print(f"Normalización ({tenant}): {result}")
+
+        elif cmd == 'backfill-interactions':
+            result = backfill_total_interactions(
+                tenant, dry_run='--dry-run' in sys.argv[3:]
+            )
+            print(f"Backfill total_interactions ({tenant}): {result}")
 
         elif cmd == 'dedupe':
             result = dedupe_snapshot_log(tenant, dry_run='--dry-run' in sys.argv[3:])
