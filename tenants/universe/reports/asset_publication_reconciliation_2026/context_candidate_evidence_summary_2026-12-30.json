@@ -30,5 +30,8 @@
   },
   "video_classification_matches": 22,
   "method": "Exact publication ID suffix to historical video report; explicit known character hashtags only. No visual or asset identity inferred.",
-  "status": "candidate evidence only; not written into canonical publication contexts"
+  "status": "candidate evidence only; not written into canonical publication contexts",
+  "character_context_fields_applied": 52,
+  "character_context_source": "explicit recognized character hashtags in Meta caption; operational IDs retained as used by existing context records",
+  "asset_identity_remains_unresolved": 90
 }
