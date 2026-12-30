@@ -390,3 +390,34 @@ def test_publish_approved_sends_explicitly_approved_sticker_without_text(tmp_pat
     saved = json.loads(approval_path.read_text(encoding="utf-8"))
     assert saved["approvals"][0]["published"] is True
     assert saved["approvals"][0]["reply_id"] == "reply_sticker_1"
+
+
+def test_merge_refresh_clears_stale_review_reason_and_risk():
+    existing = {
+        "approvals": [
+            {
+                "comment_id": "c-refresh",
+                "approved": False,
+                "published": False,
+                "approved_response": "Borrador anterior",
+                "review_reason": "Borrador bloqueado por política anterior.",
+                "risk_level": "medium",
+            }
+        ]
+    }
+    generated = [
+        {
+            "comment_id": "c-refresh",
+            "approved": False,
+            "approved_response": "Borrador validado.",
+            "review_reason": "",
+            "risk_level": "low",
+        }
+    ]
+
+    merged = merge_approval_payload(existing, generated)
+    item = merged["approvals"][0]
+
+    assert item["approved_response"] == "Borrador validado."
+    assert item["review_reason"] == ""
+    assert item["risk_level"] == "low"

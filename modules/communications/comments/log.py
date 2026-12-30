@@ -224,6 +224,10 @@ def merge_approval_payload(
                     if key == "approved_response":
                         if not _is_blank(value) or _is_blank(combined.get(key)):
                             combined[key] = value or ""
+                    elif key in {"review_reason", "risk_level"}:
+                        # Estos campos describen la evaluación más reciente;
+                        # no deben sobrevivir como alertas obsoletas al refrescar.
+                        combined[key] = value or ""
                     elif not _is_blank(value):
                         combined[key] = value
                 elif key not in combined or _is_blank(combined.get(key)):

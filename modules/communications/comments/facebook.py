@@ -669,6 +669,9 @@ class CommentProcessor:
                 "approved": False,  # Tú decides ponerle True
                 "comment_created_at": item.get("created_time") or "",
                 "first_seen_at": datetime.now(timezone.utc).isoformat(),
+                # Se refrescan siempre para borrar alertas de evaluaciones previas.
+                "review_reason": item.get("review_reason") or "",
+                "risk_level": item.get("risk_level") or "low",
             }
             if item.get("agent_metadata"):
                 approval["agent"] = item["agent_metadata"]
