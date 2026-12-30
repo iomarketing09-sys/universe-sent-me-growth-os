@@ -194,3 +194,57 @@ def test_reporte_marca_descartados_y_permite_filtrarlos(tmp_path):
         rows = list(csv.DictReader(handle))
     assert rows[0]["descartado"] == "True"
     assert rows[0]["motivo_descarte"] == "contenido sexual"
+
+
+def test_resuelve_contexto_por_post_id_completo_y_expone_trazabilidad(tmp_path):
+    source = tmp_path / "comments" / "aprobaciones.json"
+    source.parent.mkdir(parents=True)
+    (tmp_path / "publication_contexts.json").write_text(
+        json.dumps({
+            "legacy-key": {
+                "publication_id": "122186328195072582",
+                "asset_ref": "2612141 - Elara - Tan guapo pero tan menso",
+                "character": "Elara",
+                "meme_text": "Tan guapo pero tan menso",
+                "published_at": "2026-12-29T11:20:00-06:00",
+            }
+        }),
+        encoding="utf-8",
+    )
+    source.write_text(json.dumps({"approvals": [{
+        "comment_id": "122186328195072582_1955863252263049",
+        "post_id": "1036844829507460_122186328195072582",
+        "comment_text": "Tan guapa pero tan mensa",
+        "approved_response": "Al menos hay simetría en el desastre.",
+        "approved": False,
+    }]}), encoding="utf-8")
+
+    item = load_review_items(source)[0]
+
+    assert item["post_id"] == "1036844829507460_122186328195072582"
+    assert item["publication_id"] == "122186328195072582"
+    assert item["contexto_asset"] == "2612141 - Elara - Tan guapo pero tan menso"
+    assert item["contexto_personaje"] == "Elara"
+    assert item["contexto_meme"] == "Tan guapo pero tan menso"
+
+
+def test_contexto_embebido_prevalece_sobre_indice_externo(tmp_path):
+    source = tmp_path / "comments" / "aprobaciones.json"
+    source.parent.mkdir(parents=True)
+    (tmp_path / "publication_contexts.json").write_text(json.dumps({
+        "p1": {"publication_id": "p1", "asset_ref": "Contexto externo"}
+    }), encoding="utf-8")
+    source.write_text(json.dumps({"approvals": [{
+        "comment_id": "c1",
+        "post_id": "page_p1",
+        "publication_context": {
+            "publication_id": "p1", "asset_ref": "Contexto embebido", "character": "Elara"
+        },
+        "comment_text": "Comentario",
+        "approved_response": "Respuesta.",
+    }]}), encoding="utf-8")
+
+    item = load_review_items(source)[0]
+
+    assert item["contexto_asset"] == "Contexto embebido"
+    assert item["contexto_personaje"] == "Elara"

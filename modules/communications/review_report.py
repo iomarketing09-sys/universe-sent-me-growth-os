@@ -17,6 +17,8 @@ from modules.communications.policy import check_response
 CSV_FIELDS = [
     "numero",
     "comment_id",
+    "post_id",
+    "publication_id",
     "autor",
     "personaje",
     "contexto_personaje",
@@ -84,6 +86,27 @@ def load_publication_contexts(source: Path) -> Dict[str, Dict[str, Any]]:
     return index
 
 
+def _lookup_publication_context(
+    contexts: Dict[str, Dict[str, Any]], post_id: str
+) -> Dict[str, Any]:
+    """Resuelve IDs de Graph completos y sus IDs de publicación finales.
+
+    Facebook entrega ``page_id_post_id`` en comentarios, mientras que algunos
+    históricos guardan únicamente el segundo componente. La relación se
+    resuelve por ID exacto o sufijo numérico, nunca por coincidencia parcial.
+    """
+    value = _text(post_id)
+    if not value:
+        return {}
+    direct = contexts.get(value)
+    if direct is not None:
+        return direct
+    suffix = value.rsplit("_", 1)[-1]
+    if suffix != value:
+        return contexts.get(suffix, {})
+    return {}
+
+
 def load_comment_statuses(source: Path) -> Dict[str, str]:
     candidates = [source.parent / "data" / "comments_log.csv", source.parent / "comments_log.csv"]
     path = next((candidate for candidate in candidates if candidate.is_file()), None)
@@ -119,6 +142,12 @@ def _approval_item(
     context: Optional[Dict[str, Any]] = None,
     log_status: str = "",
 ) -> Dict[str, Any]:
+    embedded_context = item.get("publication_context")
+    if isinstance(embedded_context, dict) and any(
+        _text(embedded_context.get(key))
+        for key in ("publication_id", "meme_text", "asset_ref", "caption")
+    ):
+        context = embedded_context
     agent = item.get("agent") if isinstance(item.get("agent"), dict) else {}
     response = _text(item.get("approved_response") or item.get("response"))
     quality = check_response(response) if response else None
@@ -144,6 +173,12 @@ def _approval_item(
     result = {
         "numero": index,
         "comment_id": _text(item.get("comment_id")),
+        "post_id": _text(item.get("post_id")) or (
+            _text(embedded_context.get("post_id")) if isinstance(embedded_context, dict) else ""
+        ),
+        "publication_id": _text((context or {}).get("publication_id")) or (
+            _text(embedded_context.get("publication_id")) if isinstance(embedded_context, dict) else ""
+        ),
         "autor": _text(item.get("author")),
         "personaje": _text(item.get("character")) or "Universe",
         "comentario": _text(item.get("comment_text") or item.get("original_comment")),
@@ -226,12 +261,16 @@ def load_review_items(
             if only_decision and _item_decision(item) != only_decision.casefold():
                 continue
             comment_id = _text(item.get("comment_id"))
-            post_id = comment_id.rsplit("_", 1)[0] if "_" in comment_id else comment_id
+            post_id = _text(item.get("post_id"))
+            if not post_id and isinstance(item.get("publication_context"), dict):
+                post_id = _text(item["publication_context"].get("publication_id"))
+            # Los IDs de comentarios de Graph no codifican el post_id; no
+            # inferirlo separando el comment_id por guiones bajos.
             items.append(
                 converter(
                     item,
                     len(items) + 1,
-                    context=contexts.get(post_id, {}),
+                    context=_lookup_publication_context(contexts, post_id),
                     log_status=log_statuses.get(comment_id, ""),
                 )
             )
@@ -273,6 +312,8 @@ def render_markdown(
                 f"## {item['numero']}. {item['personaje']}",
                 "",
                 f"- **Estado:** {item['estado']}",
+                f"- **Post ID:** {item.get('post_id') or '(no registrado)'}",
+                f"- **Publication ID:** {item.get('publication_id') or '(no registrado)'}",
                 f"- **Calidad:** {item['calidad']}",
                 f"- **Autor:** {item['autor'] or 'Usuario'}",
                 f"- **Modelo:** {item['modelo'] or 'legacy'}",
