@@ -1,0 +1,53 @@
+{
+  "as_of": "2026-12-30",
+  "original_context_gap": 104,
+  "confirmed_asset_map_matches_recovered": 15,
+  "complete_asset_text_visual_context_recovered": 5,
+  "asset_character_or_asset_only_recovered": 10,
+  "remaining_without_context": 90,
+  "months": {
+    "2026-08": 16,
+    "2026-09": 24,
+    "2026-10": 19,
+    "2026-11": 24,
+    "2026-12": 7
+  },
+  "platforms": {
+    "Instagram": 46,
+    "Facebook": 44
+  },
+  "without_any_E0_E24_E72_snapshot": 62,
+  "window_statuses": {
+    "E0": {
+      "missing": 62,
+      "Captured": 27,
+      "No_Data": 1
+    },
+    "E24": {
+      "missing": 62,
+      "Captured": 23,
+      "No_Data": 4,
+      "Pending": 1
+    },
+    "E72": {
+      "missing": 62,
+      "Captured": 22,
+      "No_Data": 4,
+      "Pending": 2
+    }
+  },
+  "source": "tenants/universe/reports/asset_publication_reconciliation_2026/asset_publication_map_2026.csv",
+  "match_rule": "exact platform-native Facebook publication ID; confirmed_in_month or confirmed_cross_month only",
+  "graph_api_read_only": {
+    "requested": 90,
+    "http_200": 85,
+    "permission_denied_code_10": 5,
+    "captions_recovered": 84,
+    "timestamps_recovered": 85,
+    "fields_used": [
+      "caption/message",
+      "published_at"
+    ],
+    "note": "Captions are not treated as OCR or as proof of asset identity."
+  }
+}
