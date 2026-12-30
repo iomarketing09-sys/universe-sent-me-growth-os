@@ -421,3 +421,31 @@ def test_merge_refresh_clears_stale_review_reason_and_risk():
     assert item["approved_response"] == "Borrador validado."
     assert item["review_reason"] == ""
     assert item["risk_level"] == "low"
+
+
+def test_merge_clears_old_draft_when_context_validation_blocks_response():
+    existing = {
+        "approvals": [
+            {
+                "comment_id": "c-no-context",
+                "approved": False,
+                "approved_response": "Borrador anterior sin contexto actual.",
+            }
+        ]
+    }
+    generated = [
+        {
+            "comment_id": "c-no-context",
+            "approved": False,
+            "approved_response": "",
+            "review_reason": "El agente no puede validar el remate sin el texto del meme; falta meme_text.",
+            "risk_level": "low",
+        }
+    ]
+
+    merged = merge_approval_payload(existing, generated)
+    item = merged["approvals"][0]
+
+    assert item["approved_response"] == ""
+    assert item["review_reason"].startswith("El agente no puede validar el remate sin el texto del meme;")
+    assert "clear_response" not in item
