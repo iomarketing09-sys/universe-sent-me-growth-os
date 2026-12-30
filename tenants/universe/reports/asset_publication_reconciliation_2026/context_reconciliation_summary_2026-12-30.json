@@ -48,6 +48,21 @@
       "caption/message",
       "published_at"
     ],
-    "note": "Captions are not treated as OCR or as proof of asset identity."
+    "note": "Captions are not treated as OCR or as proof of asset identity.",
+    "permission_retry": {
+      "attempts": 10,
+      "tokens_tested": [
+        "user",
+        "page"
+      ],
+      "successful": 0,
+      "result": "HTTP 400 code 10 for all five Facebook publication IDs"
+    }
+  },
+  "character_context": {
+    "records_enriched": 52,
+    "source": "explicit recognized character hashtags in Meta caption",
+    "asset_identity_resolved": 0,
+    "note": "Character association is recorded from explicit editorial hashtags; this does not assert which image/video asset was used."
   }
 }
