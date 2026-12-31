@@ -89,6 +89,43 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
             action("monetization", "skip", f"Sin ledger legible: {type(exc).__name__}")
         )
 
+    growth_memory_data = {}
+    try:
+        from modules.intelligence.tenant_growth_memory import build_growth_memory_snapshot
+
+        growth_memory_data = build_growth_memory_snapshot(tenant_id, ctx.base_path)
+        counts = growth_memory_data["counts"]
+        health = growth_memory_data.get("health", {})
+        actions.append(action(
+            "growth_memory",
+            "warn" if health.get("status") == "partial" else (
+                "ok" if counts["historical_publications_with_metrics"] or counts["ranked_assets"] else "skip"
+            ),
+            (
+                f"Historial legado: {counts['historical_publications_with_metrics']} publicaciones; "
+                f"reconstrucción validada: {counts.get('validated_historical_publications', 0)} publicaciones, "
+                f"{counts.get('validated_asset_publication_links', 0)} vínculos verificados, "
+                f"{counts.get('validated_character_groups', 0)} grupos de personaje y "
+                f"{counts.get('validated_format_groups', 0)} formatos. "
+                f"Ledger descriptivo: {counts['character_performance_groups']} grupos de etiquetas, "
+                f"{counts['format_performance_groups']} formatos. "
+                f"Operación actual: {counts.get('published_publications', 0)} publicaciones; "
+                f"{counts.get('publications_with_complete_context', 0)} contextos completos; "
+                f"{health.get('context_gap_publications', 0)} contextos incompletos; "
+                f"{counts.get('captured_metric_windows', 0)} ventanas métricas capturadas; "
+                f"{counts.get('experiment_observations_linked_to_hypotheses', 0)} observaciones vinculadas a hipótesis."
+            ),
+            mode=growth_memory_data["mode"],
+            health=health.get("status", "unknown"),
+            sources_loaded=len(growth_memory_data["provenance"]["present_sources"]),
+            sources_missing=len(growth_memory_data["provenance"]["missing_sources"]),
+        ))
+    except Exception as exc:
+        actions.append(action(
+            "growth_memory", "warn",
+            f"No se pudo construir la memoria de crecimiento: {type(exc).__name__}: {exc}",
+        ))
+
     track = tenant_track(tenant_id, ctx.base_path)
     if track == PHYSICAL_CRO:
         actions.append(

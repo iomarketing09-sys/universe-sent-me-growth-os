@@ -1,0 +1,315 @@
+"""Read-only tenant growth memory facade over existing historical and live stores.
+
+This module deliberately owns no storage. It composes established intelligence
+readers so CGO and planning workflows can consume one provenance-aware snapshot.
+"""
+from __future__ import annotations
+
+import csv
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+
+def _read_rows(path: Path) -> list[dict[str, str]]:
+    if not path.is_file():
+        return []
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            return list(csv.DictReader(handle))
+    except (OSError, csv.Error):
+        return []
+
+
+def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
+    """Join current operational records by exact publication ID; never infer links."""
+    from modules.intelligence.metrics_snapshot import _publication_identity_key
+
+    publication_rows = _read_rows(tenant_dir / "publication_log_week2.csv")
+    published: dict[tuple[str, str], dict[str, str]] = {}
+    publication_ids: set[str] = set()
+    for row in publication_rows:
+        publication_id = str(row.get("publication_id") or "").strip()
+        if not publication_id or str(row.get("status") or "").strip().lower() not in {"published", "scheduled"}:
+            continue
+        platform = str(row.get("platform") or "").strip()
+        identity = _publication_identity_key(publication_id, platform)
+        publication_ids.update({publication_id, identity})
+        key = (platform.lower(), identity)
+        current = published.get(key)
+        if current is None or (
+            not str(current.get("asset_filename") or "").strip()
+            and str(row.get("asset_filename") or "").strip()
+        ):
+            published[key] = row
+
+    context_by_id: dict[str, dict[str, Any]] = {}
+    context_path = tenant_dir / "publication_contexts.json"
+    if context_path.is_file():
+        try:
+            payload = json.loads(context_path.read_text(encoding="utf-8-sig"))
+            if isinstance(payload, dict):
+                for key, value in payload.items():
+                    if isinstance(value, dict):
+                        record_id = str(value.get("publication_id") or key).strip()
+                        context_by_id[record_id] = value
+                        context_by_id.setdefault(record_id.rsplit("_", 1)[-1], value)
+        except (OSError, json.JSONDecodeError):
+            pass
+
+    review_rows = _read_rows(tenant_dir / "metrics" / "publication_contexts_review.csv")
+    for row in review_rows:
+        record_id = str(row.get("id") or "").strip()
+        if record_id:
+            context_by_id.setdefault(record_id, {
+                "publication_id": record_id,
+                "asset_ref": row.get("asset_ref", ""),
+                "character": row.get("personaje", ""),
+                "meme_text": row.get("meme_text", ""),
+                "caption": row.get("copy", ""),
+            })
+            context_by_id.setdefault(record_id.rsplit("_", 1)[-1], context_by_id[record_id])
+
+    asset_text_by_name: dict[str, str] = {}
+    asset_text_by_ref: dict[str, str] = {}
+    for row in _read_rows(tenant_dir / "data" / "assets_meme_text.csv"):
+        filename = str(row.get("filename") or "").strip()
+        asset_ref = str(row.get("asset_ref") or "").strip()
+        meme_text = str(row.get("meme_text") or "").strip()
+        if meme_text:
+            if filename:
+                asset_text_by_name[filename.casefold()] = meme_text
+            if asset_ref:
+                asset_text_by_ref[asset_ref.casefold()] = meme_text
+
+    complete_context = partial_context = missing_context = 0
+    exact_asset_text_recoveries = 0
+    for (_, identity), publication in published.items():
+        publication_id = str(publication.get("publication_id") or identity).strip()
+        short_id = identity
+        context = dict(context_by_id.get(publication_id) or context_by_id.get(short_id) or {})
+        asset_ref = str(context.get("asset_ref") or publication.get("asset_filename") or "").strip()
+        meme_text = str(context.get("meme_text") or "").strip()
+        if not meme_text and asset_ref:
+            meme_text = asset_text_by_name.get(asset_ref.casefold(), "")
+            if not meme_text:
+                asset_key = asset_ref.split(" - ", 1)[0].strip().casefold()
+                meme_text = asset_text_by_ref.get(asset_key, "")
+            if meme_text:
+                exact_asset_text_recoveries += 1
+        has_asset = bool(asset_ref)
+        has_meme = bool(meme_text)
+        if has_asset and has_meme:
+            complete_context += 1
+        elif has_asset or has_meme or str(context.get("character") or "").strip():
+            partial_context += 1
+        else:
+            missing_context += 1
+
+    snapshots = _read_rows(tenant_dir / "metrics" / "metrics_snapshot_log.csv")
+    latest_snapshot_by_pair: dict[tuple[str, str, str], tuple[str, str]] = {}
+    for row in snapshots:
+        publication_id = str(row.get("publication_id") or "").strip()
+        window = str(row.get("window") or "").strip()
+        platform = str(row.get("platform") or "").strip().lower()
+        identity = _publication_identity_key(publication_id, platform)
+        if (platform, identity) not in published or not window:
+            continue
+        pair = (platform, identity, window)
+        observed_at = str(row.get("captured_at_utc") or row.get("created_at") or "")
+        current = latest_snapshot_by_pair.get(pair)
+        if current is None or observed_at >= current[0]:
+            latest_snapshot_by_pair[pair] = (
+                observed_at, str(row.get("status") or "").strip().lower()
+            )
+    captured_pairs = {pair for pair, (_, status) in latest_snapshot_by_pair.items() if status == "captured"}
+    pending_pairs = {pair for pair, (_, status) in latest_snapshot_by_pair.items() if status in {"pending", ""}}
+    failed_pairs = {pair for pair, (_, status) in latest_snapshot_by_pair.items() if status in {"failed", "no_data", "skipped"}}
+
+    experiment_rows = _read_rows(tenant_dir / "experiment_log.csv")
+    linked_hypotheses = sum(
+        bool(str(row.get("hypothesis_id") or "").strip())
+        and (
+            str(row.get("meta_id") or "").strip() in publication_ids
+            or bool(str(row.get("platform_native_id") or "").strip())
+        )
+        for row in experiment_rows
+    )
+
+    return {
+        "published_publications": len(published),
+        "publications_with_complete_context": complete_context,
+        "publications_with_partial_context": partial_context,
+        "publications_missing_context": missing_context,
+        "exact_asset_text_recoveries": exact_asset_text_recoveries,
+        "context_coverage_pct": round(complete_context / len(published) * 100, 2) if published else None,
+        "captured_metric_windows": len(captured_pairs),
+        "pending_metric_windows": len(pending_pairs),
+        "failed_or_no_data_metric_windows": len(failed_pairs),
+        "publications_with_captured_metrics": len({(platform, identity) for platform, identity, _ in captured_pairs}),
+        "experiment_observations_linked_to_hypotheses": linked_hypotheses,
+        "experiment_observations_without_hypothesis": max(0, len(experiment_rows) - linked_hypotheses),
+        "source_rows": {
+            "publication_log": len(publication_rows),
+            "publication_context_review": len(review_rows),
+            "metrics_snapshots": len(snapshots),
+            "experiment_log": len(experiment_rows),
+        },
+    }
+
+
+def build_growth_memory_snapshot(
+    tenant_id: str, base_path: str | Path, *, as_of: date | None = None,
+) -> dict[str, Any]:
+    """Build a compact, read-only evidence snapshot for a tenant."""
+    from modules.intelligence.asset_intelligence import AssetIntelligence
+    from modules.intelligence.historical_baseline import (
+        get_publicaciones_con_metricas,
+        get_signals_by_formato,
+        load_asset_inventory,
+        load_historical_experiments,
+        load_reuse_queue,
+    )
+
+    root = Path(base_path)
+    tenant_dir = root / "tenants" / tenant_id
+    publications = get_publicaciones_con_metricas(tenant_id, root)
+    historical_formats = get_signals_by_formato(tenant_id, root)
+    inventory = load_asset_inventory(tenant_id, root)
+    reuse_history = load_reuse_queue(tenant_id, root)
+    experiments = load_historical_experiments(tenant_id, root)
+
+    asset_intelligence = AssetIntelligence(tenant_id, root)
+    character_rows = asset_intelligence.get_character_performance()
+
+    # The validated reconstruction is a separate evidence source from the
+    # legacy August cut and the descriptive asset ledger. Keep its metric
+    # families separate; never merge lifetime values into E24/E72 snapshots.
+    validated_history: dict[str, Any] = {}
+    validated_history_status = "unavailable"
+    validated_history_error = ""
+    validated_history_path = (
+        tenant_dir / "reports" / "historical_intelligence_2026"
+        / "validated_2026-12-16" / "publication_metrics_validated_2026.csv"
+    )
+    if validated_history_path.is_file():
+        try:
+            from modules.intelligence.validated_history import build_historical_analysis
+
+            validated_history = build_historical_analysis(tenant_dir)
+            validated_history_status = "available"
+        except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
+            validated_history_status = "blocked"
+            validated_history_error = f"{type(exc).__name__}: {exc}"
+    characters = [
+        {"label": name, **stats, "evidence_level": "ledger_descriptive_unresolved_label"}
+        for name, stats in sorted(
+            character_rows.items(), key=lambda item: item[1].get("avg_impressions", 0), reverse=True
+        )
+    ]
+    format_rows = asset_intelligence.get_format_performance()
+    formats = [
+        {"format": name, **stats, "evidence_level": "ledger_descriptive_filename_heuristic"}
+        for name, stats in sorted(
+            format_rows.items(), key=lambda item: item[1].get("avg_impressions", 0), reverse=True
+        )
+    ]
+    top_assets = asset_intelligence.get_top_assets(min_tier="MID", limit=10)
+    reuse_candidates = asset_intelligence.get_assets_for_reuse(
+        exclude_recent_days=30, as_of=as_of,
+    )
+
+    sources = {
+        "historical_publications": str(tenant_dir / "historical/publications/cortes_diarios_agosto_2026.csv"),
+        "historical_assets": str(tenant_dir / "historical/assets/inventario_memes.csv"),
+        "historical_reuse": str(tenant_dir / "reports/historical_intelligence_2026/validated_2026-12-16/asset_publication_metrics_validated_2026.csv"),
+        "asset_performance": str(tenant_dir / "data/meta_exports/asset_performance_ledger.csv"),
+        "historical_experiments": str(tenant_dir / "historical/experiments/experimentos_históricos.csv"),
+    }
+    present_sources = [name for name, path in sources.items() if Path(path).is_file()]
+    missing_sources = [name for name, path in sources.items() if not Path(path).is_file()]
+    operational = _operational_evidence(tenant_dir)
+    context_gap = operational["publications_missing_context"] + operational["publications_with_partial_context"]
+    operational_evidence_available = any(
+        operational["source_rows"].get(key, 0) > 0
+        for key in ("publication_log", "publication_context_review", "metrics_snapshots", "experiment_log")
+    )
+    if not present_sources and not operational_evidence_available:
+        health_status = "unavailable"
+        health_reason = "No hay fuentes históricas ni evidencia operativa disponible para este tenant."
+    elif missing_sources or context_gap:
+        health_status = "partial"
+        details = []
+        if missing_sources:
+            details.append(f"faltan {len(missing_sources)} fuentes históricas")
+        if context_gap:
+            details.append(f"{context_gap} publicaciones tienen contexto incompleto")
+        health_reason = "Evidencia incompleta: " + "; ".join(details) + "."
+    else:
+        health_status = "ok"
+        health_reason = "Fuentes históricas requeridas disponibles y contexto operativo completo."
+
+    return {
+        "tenant_id": tenant_id,
+        "as_of": (as_of or date.today()).isoformat(),
+        "mode": "read_only_composite",
+        "counts": {
+            "historical_publications_with_metrics": len(publications),
+            "character_performance_groups": len(characters),
+            "format_performance_groups": len(formats),
+            "historical_format_groups": len(historical_formats),
+            "historical_inventory_assets": len(inventory),
+            "historical_reuse_records": len(reuse_history),
+            "historical_experiments": len(experiments),
+            "validated_historical_publications": validated_history.get("source_summary", {}).get("publication_export_rows", 0),
+            "validated_asset_publication_links": validated_history.get("source_summary", {}).get("verified_asset_metric_links_across_sources", 0),
+            "validated_unique_asset_linked_publications": validated_history.get("source_summary", {}).get("unique_asset_linked_publications_across_sources", 0),
+            "validated_character_groups": len(validated_history.get("by_character", [])),
+            "validated_format_groups": len(validated_history.get("by_format", [])),
+            "ranked_assets": len(top_assets),
+            "eligible_reuse_candidates": len(reuse_candidates),
+            **operational,
+        },
+        "health": {
+            "status": health_status,
+            "context_gap_publications": context_gap,
+            "reason": health_reason,
+            "missing_sources": missing_sources,
+            "operational_evidence_available": operational_evidence_available,
+        },
+        "signals": {
+            "characters": characters[:10],
+            "formats": formats[:10],
+            "historical_formats": historical_formats[:10],
+            "validated_characters": validated_history.get("by_character", []),
+            "validated_formats": validated_history.get("by_format", []),
+            "validated_snapshot_character_signals": validated_history.get("by_character_snapshot_supplement", []),
+            "validated_lifetime_character_signals": validated_history.get("by_character_lifetime_supplement", []),
+            "top_assets": top_assets,
+            "reuse_candidates": reuse_candidates[:20],
+            "reuse_candidates_for_planner": reuse_candidates,
+        },
+        "provenance": {
+            "present_sources": present_sources,
+            "missing_sources": missing_sources,
+            "source_paths": sources,
+            "validated_history": {
+                "status": validated_history_status,
+                "path": str(validated_history_path),
+                "dataset_version": validated_history.get("dataset_version"),
+                "error": validated_history_error,
+                "analysis_limits": validated_history.get("analysis_limits", []),
+            },
+            "rules": [
+                "Validated historical reconstruction is exposed as a separate evidence family; it does not overwrite legacy or operational records.",
+                "Validated export metrics, E24/E72 snapshots, lifetime recovery, and direct Meta counters remain separate and are never pooled.",
+                "Validated character groups require confirmed asset-to-publication joins and a single recognized character.",
+                "Historical observations are evidence, not automatic causal conclusions.",
+                "Ledger character labels are descriptive and are not canonical identities.",
+                "Ledger filename-derived format labels are heuristics, not validated editorial classifications.",
+                "Reuse candidates exclude assets without proven publication dates.",
+                "No historical rows are copied into active publication or metrics logs.",
+            ],
+        },
+    }
