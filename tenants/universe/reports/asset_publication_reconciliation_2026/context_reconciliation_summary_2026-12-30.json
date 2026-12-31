@@ -64,5 +64,22 @@
     "source": "explicit recognized character hashtags in Meta caption",
     "asset_identity_resolved": 0,
     "note": "Character association is recorded from explicit editorial hashtags; this does not assert which image/video asset was used."
+  },
+  "december_sheet_reconciliation": {
+    "as_of": "2026-12-30",
+    "source": "tenants/universe/data/publication_sources/2026-12_publications.csv",
+    "source_rows": 159,
+    "unique_facebook_ids": 159,
+    "exact_bare_id_context_matches": 159,
+    "exact_asset_ref_matches": 159,
+    "character_match_status": {
+      "exact": 127,
+      "sheet_blank": 32
+    },
+    "overlap_with_90_pending": 5,
+    "duplicate_context_keys_total": 177,
+    "blank_duplicate_aliases_on_december_ids": 5,
+    "interpretation": "All 159 December source rows have an exact bare-native-ID context with matching asset_ref. A second Graph-composite context key exists for each of the five December IDs that also appear in the 90-item pending report; those duplicate entries are blank shells. The sheet does not explain the other pending gaps. No canonical context records were changed by this audit.",
+    "limitations": "The December source sheet has no explicit image-text or visual-context columns; those fields were not inferred. Duplicate blank alias records are documented but not deleted or merged."
   }
 }
