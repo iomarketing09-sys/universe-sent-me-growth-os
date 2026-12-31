@@ -37,11 +37,36 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
 
     path = schedule_path(tenant_dir)
     rows = count_csv_rows(path)
+    future_rows = 0
     if path is None:
         actions.append(action("schedule", "warn", "Sin calendario de publicación."))
         next_actions.append("Crear el calendario (meta_import.csv o future_schedule.csv)")
     else:
-        actions.append(action("schedule", "ok", f"{rows} slots en {path.name}."))
+        try:
+            from modules.intelligence import build_schedule
+
+            future_rows = len(build_schedule(
+                tenant_id,
+                source="meta_import",
+                meta_import_path=path,
+                future_only=True,
+            ))
+            schedule_state = "ok" if future_rows else "warn"
+            detail = (
+                f"{rows} slots en {path.name}; {future_rows} futuros."
+                if future_rows
+                else f"{rows} slots en {path.name}; sin slots futuros."
+            )
+            actions.append(action("schedule", schedule_state, detail))
+            if not future_rows:
+                next_actions.append("Preparar y aprobar nuevos slots; el calendario actual ya no tiene publicaciones futuras.")
+        except Exception as exc:
+            actions.append(action(
+                "schedule", "warn",
+                f"No se pudo validar vigencia del calendario: {type(exc).__name__}",
+            ))
+            next_actions.append("Revisar fechas y formato del calendario antes de programar.")
+            future_rows = None
 
     published = count_csv_rows(tenant_dir / "publication_log_week2.csv")
     actions.append(action("publication_log", "ok", f"{published} filas publicadas."))
@@ -149,9 +174,11 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
         reason=reason,
         data={
             "schedule_rows": rows,
+            "future_schedule_rows": future_rows,
             "published_rows": published,
             "snapshot_age_days": age,
             "ads": ads_data,
             "monetization": monetization_data,
+            "growth_memory": growth_memory_data,
         },
     )
