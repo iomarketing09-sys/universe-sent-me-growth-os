@@ -24,7 +24,16 @@ def _read_rows(path: Path) -> list[dict[str, str]]:
 
 def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
     """Join current operational records by exact publication ID; never infer links."""
-    from modules.intelligence.metrics_snapshot import _publication_identity_key
+    def publication_identity_key(publication_id: str, platform: str = "") -> str:
+        value = str(publication_id or "").strip()
+        parts = value.split("_")
+        if (
+            str(platform or "").strip().lower() == "facebook"
+            and len(parts) == 2
+            and all(part.isdigit() for part in parts)
+        ):
+            return parts[-1]
+        return value
 
     publication_rows = _read_rows(tenant_dir / "publication_log_week2.csv")
     published: dict[tuple[str, str], dict[str, str]] = {}
@@ -34,7 +43,7 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
         if not publication_id or str(row.get("status") or "").strip().lower() not in {"published", "scheduled"}:
             continue
         platform = str(row.get("platform") or "").strip()
-        identity = _publication_identity_key(publication_id, platform)
+        identity = publication_identity_key(publication_id, platform)
         publication_ids.update({publication_id, identity})
         key = (platform.lower(), identity)
         current = published.get(key)
@@ -113,7 +122,7 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
         publication_id = str(row.get("publication_id") or "").strip()
         window = str(row.get("window") or "").strip()
         platform = str(row.get("platform") or "").strip().lower()
-        identity = _publication_identity_key(publication_id, platform)
+        identity = publication_identity_key(publication_id, platform)
         if (platform, identity) not in published or not window:
             continue
         pair = (platform, identity, window)
