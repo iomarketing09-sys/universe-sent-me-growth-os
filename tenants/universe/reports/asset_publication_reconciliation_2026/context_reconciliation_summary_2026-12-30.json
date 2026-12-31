@@ -77,9 +77,21 @@
       "sheet_blank": 32
     },
     "overlap_with_90_pending": 5,
-    "duplicate_context_keys_total": 177,
-    "blank_duplicate_aliases_on_december_ids": 5,
-    "interpretation": "All 159 December source rows have an exact bare-native-ID context with matching asset_ref. A second Graph-composite context key exists for each of the five December IDs that also appear in the 90-item pending report; those duplicate entries are blank shells. The sheet does not explain the other pending gaps. No canonical context records were changed by this audit.",
-    "limitations": "The December source sheet has no explicit image-text or visual-context columns; those fields were not inferred. Duplicate blank alias records are documented but not deleted or merged."
+    "global_context_key_counts": {
+      "records": 634,
+      "unique_native_id_suffixes": 457,
+      "duplicate_suffix_groups": 177,
+      "duplicate_group_profiles": {
+        "identical": 172,
+        "complementary_or_conflicting": 5
+      }
+    },
+    "december_duplicate_context_groups": {
+      "total": 5,
+      "identical": 0,
+      "complementary_or_conflicting": 5
+    },
+    "interpretation": "All 159 December source rows have an exact bare-native-ID context with matching asset_ref. Five December IDs also have a Graph-composite context entry. These five are complementary: the bare key holds asset/character/meme text and the Graph-composite key holds Meta caption and API publication timestamp. The two published_at values differ (sheet local schedule vs Meta actual publication time); they were not merged or overwritten. Across the full context file, 172 duplicate-key groups are identical and 5 are divergent/complementary. The December sheet does not explain the other pending gaps. No canonical context records were changed by this audit.",
+    "limitations": "The December source sheet has no explicit image-text or visual-context columns; those fields were not inferred. The five divergent duplicate groups need a schema/provenance decision before consolidation."
   }
 }
