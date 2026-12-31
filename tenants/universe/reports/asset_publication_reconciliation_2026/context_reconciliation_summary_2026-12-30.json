@@ -4,7 +4,7 @@
   "confirmed_asset_map_matches_recovered": 15,
   "complete_asset_text_visual_context_recovered": 5,
   "asset_character_or_asset_only_recovered": 10,
-  "remaining_without_context": 90,
+  "remaining_without_context": 85,
   "months": {
     "2026-08": 16,
     "2026-09": 24,
@@ -93,5 +93,48 @@
     },
     "interpretation": "All 159 December source rows have an exact bare-native-ID context with matching asset_ref. Five December IDs also have a Graph-composite context entry. These five are complementary: the bare key holds asset/character/meme text and the Graph-composite key holds Meta caption and API publication timestamp. The two published_at values differ (sheet local schedule vs Meta actual publication time); they were not merged or overwritten. Across the full context file, 172 duplicate-key groups are identical and 5 are divergent/complementary. The December sheet does not explain the other pending gaps. No canonical context records were changed by this audit.",
     "limitations": "The December source sheet has no explicit image-text or visual-context columns; those fields were not inferred. The five divergent duplicate groups need a schema/provenance decision before consolidation."
+  },
+  "confirmed_december_sheet_matches_recovered": 5,
+  "total_confirmed_asset_identity_recovered": 20,
+  "months_remaining": {
+    "2026-08": 16,
+    "2026-09": 24,
+    "2026-10": 19,
+    "2026-11": 24,
+    "2026-12": 2
+  },
+  "platforms_remaining": {
+    "Instagram": 46,
+    "Facebook": 39
+  },
+  "without_any_E0_E24_E72_snapshot_remaining": 62,
+  "window_statuses_remaining": {
+    "E0": {
+      "missing": 62,
+      "Captured": 22,
+      "No_Data": 1
+    },
+    "E24": {
+      "missing": 62,
+      "Captured": 19,
+      "No_Data": 4
+    },
+    "E72": {
+      "missing": 62,
+      "Captured": 19,
+      "No_Data": 4
+    }
+  },
+  "december_sheet_resolution": {
+    "resolved": 5,
+    "ids": [
+      "1036844829507460_122184687267072582",
+      "1036844829507460_122184757065072582",
+      "1036844829507460_122185524705072582",
+      "1036844829507460_122186260791072582",
+      "1036844829507460_122186340471072582"
+    ],
+    "match_rule": "exact bare native Facebook ID and exact asset_ref in publication_contexts.json",
+    "remaining_december_pending": 2
   }
 }
