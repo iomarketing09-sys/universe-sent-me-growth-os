@@ -1,0 +1,29 @@
+{
+  "as_of": "2026-12-30",
+  "source": "tenants/universe/data/publication_sources/2026-12_publications.csv",
+  "source_rows": 159,
+  "unique_facebook_ids": 159,
+  "exact_bare_id_context_matches": 159,
+  "exact_asset_ref_matches": 159,
+  "character_match_status": {
+    "exact": 127,
+    "sheet_blank": 32
+  },
+  "overlap_with_90_pending": 5,
+  "global_context_key_counts": {
+    "records": 634,
+    "unique_native_id_suffixes": 457,
+    "duplicate_suffix_groups": 177,
+    "duplicate_group_profiles": {
+      "identical": 172,
+      "complementary_or_conflicting": 5
+    }
+  },
+  "december_duplicate_context_groups": {
+    "total": 5,
+    "identical": 0,
+    "complementary_or_conflicting": 5
+  },
+  "interpretation": "All 159 December source rows have an exact bare-native-ID context with matching asset_ref. Five December IDs also have a Graph-composite context entry. These five are complementary: the bare key holds asset/character/meme text and the Graph-composite key holds Meta caption and API publication timestamp. The two published_at values differ (sheet local schedule vs Meta actual publication time); they were not merged or overwritten. Across the full context file, 172 duplicate-key groups are identical and 5 are divergent/complementary. The December sheet does not explain the other pending gaps. No canonical context records were changed by this audit.",
+  "limitations": "The December source sheet has no explicit image-text or visual-context columns; those fields were not inferred. The five divergent duplicate groups need a schema/provenance decision before consolidation."
+}

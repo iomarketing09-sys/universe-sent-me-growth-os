@@ -1,0 +1,39 @@
+{
+  "as_of": "2026-12-30",
+  "scope": 90,
+  "character_candidates_from_explicit_hashtags": 52,
+  "character_candidate_counts": {
+    "Maeve": 9,
+    "Elara": 10,
+    "Evan": 7,
+    "Universe": 5,
+    "Fantasma": 6,
+    "Silvio": 6,
+    "Wilfred": 6,
+    "Ganso": 2,
+    "Kiri": 8,
+    "Kael": 2
+  },
+  "unmapped_character_like_hashtags": {
+    "MemesUSM": 4,
+    "MomentosUSM": 1,
+    "EvansUSM": 1
+  },
+  "historical_video_category_candidates": {
+    "romance_relationship": 3,
+    "insufficient_context": 1,
+    "character_mood_or_ambiguous": 9,
+    "music_mood": 5,
+    "humor_sarcastic": 2,
+    "art_object_behind_scenes": 1,
+    "relatable": 1
+  },
+  "video_classification_matches": 22,
+  "method": "Exact publication ID suffix to historical video report; explicit known character hashtags only. No visual or asset identity inferred.",
+  "status": "candidate evidence only; not written into canonical publication contexts",
+  "character_context_fields_applied": 52,
+  "character_context_source": "explicit recognized character hashtags in Meta caption; operational IDs retained as used by existing context records",
+  "asset_identity_remains_unresolved": 90,
+  "asset_identity_resolved": 5,
+  "asset_identity_source": "December sheet exact native ID + exact asset_ref"
+}

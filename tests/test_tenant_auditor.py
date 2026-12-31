@@ -58,7 +58,14 @@ def test_historico_solo_aplica_a_native(tmp_path):
     assert history["state"] == "SKIP"
 
 
-def test_flexi_real_queda_parcial_por_calendario():
+def test_flexi_real_reporta_recursos_locales_ausentes():
     audit = audit_tenant("flexi")
-    assert audit["status"] in ("PARTIAL", "READY")
-    assert audit["score"] >= 0.8
+    checks = {item["id"]: item for item in audit["checks"]}
+
+    # El checkout de CI no incluye assets/ ignorados ni logos locales.
+    # El auditor debe exponer esas ausencias, no inflar el score del tenant.
+    assert audit["status"] == "PARTIAL"
+    assert checks["brand_kit"]["state"] == "WARN"
+    assert checks["assets"]["state"] == "WARN"
+    assert checks["inventory"]["state"] == "WARN"
+    assert checks["schedule"]["state"] == "PASS"

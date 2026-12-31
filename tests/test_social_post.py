@@ -38,8 +38,20 @@ def test_is_duplicate_detects_verbatim_and_near_verbatim():
     assert not is_duplicate("Nadie sale ileso de una maratón de terror.", MEME)
 
 
-def test_prompt_includes_voice_and_anti_tono():
-    voice = load_voice_profile(ROOT / "tenants" / "universe")
+def _write_universe_voice(base_path: Path) -> Path:
+    tenant = base_path / "tenants" / "universe"
+    tenant.mkdir(parents=True, exist_ok=True)
+    (tenant / "brand_voice.json").write_text(json.dumps({
+        "brand_identity": {"name": "Universe Sent Me"},
+        "voice_attributes": {"tone": "mexicano coloquial", "formality": "tú"},
+        "channel_rules": {"organic_social": {"anti_tono": ["se ríe con la comunidad", "no moralizar"]}},
+    }), encoding="utf-8")
+    return tenant
+
+
+def test_prompt_includes_voice_and_anti_tono(tmp_path):
+    tenant = _write_universe_voice(tmp_path)
+    voice = load_voice_profile(tenant)
     messages = build_social_messages(
         voice, meme_text=MEME, characters=["Maeve"], pillar="Humor Existencial"
     )
@@ -51,29 +63,31 @@ def test_prompt_includes_voice_and_anti_tono():
     assert "Humor Existencial" in user
 
 
-def test_generate_caption_retries_when_model_repeats_the_meme():
+def test_generate_caption_retries_when_model_repeats_the_meme(tmp_path):
     client = _FakeClient([MEME, "Y aun así lo volvería a ver."])
+    _write_universe_voice(tmp_path)
     result = generate_caption(
         "universe",
         meme_text=MEME,
         characters=["Maeve"],
         pillar="Humor Existencial",
-        base_path=ROOT,
+        base_path=tmp_path,
         client=client,
     )
     assert result["caption"] == "Y aun así lo volvería a ver."
     assert client.calls == 2
 
 
-def test_generate_caption_fails_instead_of_publishing_a_flat_copy():
+def test_generate_caption_fails_instead_of_publishing_a_flat_copy(tmp_path):
     client = _FakeClient([MEME, MEME, MEME])
+    _write_universe_voice(tmp_path)
     with pytest.raises(CaptionError):
         generate_caption(
             "universe",
             meme_text=MEME,
             characters=["Maeve"],
             pillar="Humor Existencial",
-            base_path=ROOT,
+            base_path=tmp_path,
             client=client,
         )
 
