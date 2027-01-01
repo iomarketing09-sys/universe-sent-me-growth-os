@@ -597,7 +597,7 @@ def test_facebook_claim_is_persisted_before_and_after_success(tmp_path):
         dry_run=False,
     )
     assert duplicate.success is False
-    assert duplicate.status == "published"
+    assert duplicate.status == "skipped"
     assert calls == ["called"]
 
 
@@ -655,7 +655,7 @@ def test_facebook_concurrent_workers_only_one_calls_meta(tmp_path):
 
     assert len(calls) == 1
     assert sum(result.success for result in results) == 1
-    assert sum(result.status in {"publishing", "published"} for result in results) == 7
+    assert sum(result.status in {"publishing", "skipped"} for result in results) == 7
     state = json.loads((tenant / "data/social/publish_state.json").read_text())
     assert len(state["jobs"]) == 1
     assert next(iter(state["jobs"].values()))["publication_id"] == "fb_once"
