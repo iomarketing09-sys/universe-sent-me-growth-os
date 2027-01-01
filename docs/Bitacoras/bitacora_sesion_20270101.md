@@ -299,3 +299,18 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 - La búsqueda literal de rutas antiguas de los diez scripts movidos no encontró referencias en Operations, scripts, modules, tests ni .github. Graphify confirmó scripts y relación de `reconcile_contexts.py` con el importador canónico.
 - Regresiones de configuración/consumidores: **152 passed en 39.92s**. `py_compile tenants/universe/tools/*.py` limpio.
 - No se ejecutaron entrypoints operativos ni se modificaron timers. Queda pendiente inspeccionar automatizaciones privadas/locales del equipo (cron/systemd/launch agents y comandos fuera del repo); no se declara cerrada esa parte.
+
+
+### Auditoría de automatizaciones locales y endurecimiento de estado Social — 2027-01-01
+
+- Crontab usuario sin tareas Growth OS. systemd user: weekly-report timer enabled/active; Mica video one-shot timer antiguo enabled/active; rclone GDrive enabled/active. El journal confirma Mica video publicado con éxito el 12-dic-2026 en FB ID `1588073816694658` e IG ID `17885219904663131`; reinicios posteriores solo arrancaron el timer, sin repetir servicio. No se modificaron timers ni servicios.
+- Weekly-report timer corre martes 03:00 y ejecuta `scripts/run_canonical_weekly_reporting.sh`; no se ejecutó manualmente. No se detectaron procesos Growth OS activos en la instantánea. No se encontraron LaunchAgents ni referencias locales a scripts antiguos en los directorios inspeccionados.
+- `modules/social/publish_state.py`: corrupción/identidad/formato inválido ahora falla cerrado con `PublishStateCorruptionError`; `_upsert()` usa lock compartido y relee estado bajo lock. Se añadieron pruebas de corrupción, aislamiento de tenant y concurrencia de 20 writers.
+- Pruebas: `tests/test_social_stabilization.py` **10 passed**; grupo Social ampliado **66 passed en 4.05s**. `py_compile` y diff-check focal limpio.
+- Graphify: 6,929 nodos, 18,069 raw edges; diagnose 0 unverified, 0 missing/dangling endpoints, 0 non-object edges; 13 self-loops, 323 pares dirigidos colapsados. Siete SQL no extraídos por falta de `tree_sitter_sql`; no se instaló dependencia.
+- Límite: se corrigió integridad del store, no el claim pre-publicación ni la reconciliación de timeouts Meta. No se cambió Facebook publisher. Test multiproceso intentado con ProcessPoolExecutor quedó colgado en el entorno y fue retirado; prueba actual cubre concurrencia con hilos, no certifica ejecución multiproceso.
+
+
+### Suite completa posterior al endurecimiento de publish_state — 2027-01-01
+
+- `python3 -m pytest -q`: **759 passed, 294 warnings, 47.76s**. Warnings SQLite existentes en `core/growthos-core/growthos/storage/database.py`; sin cambios a ese módulo.

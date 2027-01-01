@@ -17,6 +17,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
+from modules.intelligence.ledger_io import exclusive_file_lock
+
 logger = logging.getLogger(__name__)
 
 STATE_VERSION = 1
@@ -32,6 +34,11 @@ TERMINAL_STATUSES = {STATUS_PUBLISHED, STATUS_DEAD, STATUS_BLOCKED}
 DEFAULT_MAX_ATTEMPTS = 5
 DEFAULT_BASE_DELAY_SECONDS = 900
 DEFAULT_MAX_DELAY_SECONDS = 24 * 60 * 60
+
+
+class PublishStateCorruptionError(RuntimeError):
+    """Persistent publication state is unreadable; publishing must fail closed."""
+
 
 
 def utc_now() -> datetime:
@@ -151,11 +158,19 @@ class PublishJobStore:
         try:
             payload = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            logger.warning("[%s] Estado de publicación ilegible: %s", self.tenant_id, exc)
-            return self._empty_payload()
-        if not isinstance(payload, dict) or not isinstance(payload.get("jobs"), dict):
-            logger.warning("[%s] Estado de publicación con formato inválido", self.tenant_id)
-            return self._empty_payload()
+            raise PublishStateCorruptionError(
+                f"Estado de publicación ilegible para {self.tenant_id}: {self.path}"
+            ) from exc
+        if (
+            not isinstance(payload, dict)
+            or not isinstance(payload.get("jobs"), dict)
+            or payload.get("tenant_id") not in (None, self.tenant_id)
+            or payload.get("version") not in (None, STATE_VERSION)
+            or any(not isinstance(job, dict) for job in payload["jobs"].values())
+        ):
+            raise PublishStateCorruptionError(
+                f"Estado de publicación con formato o identidad inválidos: {self.path}"
+            )
         return payload
 
     def _save(self, payload: Dict[str, Any]) -> None:
@@ -187,9 +202,12 @@ class PublishJobStore:
         return PublishJob.from_dict(raw) if isinstance(raw, dict) else None
 
     def _upsert(self, job: PublishJob) -> None:
-        payload = self._load()
-        payload["jobs"][job.key] = job.to_dict()
-        self._save(payload)
+        # Reread while holding the shared interprocess lock so concurrent
+        # writers for different slots cannot overwrite one another.
+        with exclusive_file_lock(self.path):
+            payload = self._load()
+            payload["jobs"][job.key] = job.to_dict()
+            self._save(payload)
 
     def get(self, key: str) -> Optional[PublishJob]:
         return self._get(key)

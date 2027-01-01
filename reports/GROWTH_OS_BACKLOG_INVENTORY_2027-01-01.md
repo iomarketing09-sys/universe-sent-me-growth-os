@@ -131,3 +131,43 @@ Después del ajuste del importer se volvió a ejecutar `python3 -m pytest -q`: *
 - Límite: la búsqueda estática no certifica tareas privadas de cron/systemd, launch agents del usuario, ni comandos almacenados fuera del repo. No se ejecutaron scripts operativos ni se modificaron servicios/timers.
 
 **Estado de AUD-02/AUD-03:** código y referencias versionadas del repositorio verificados; queda pendiente validar automatizaciones locales del equipo y cualquier invocación externa no versionada antes de cerrar definitivamente.
+
+## 13. Auditoría de automatizaciones locales
+
+Inspección read-only del usuario `universe-sent-me`:
+
+- Crontab del usuario: solo declara `SHELL` y `PATH`; no hay tareas cron Growth OS.
+- systemd user timers: `growth-os-weekly-report.timer` (martes 03:00, persistente) y `growth-os-micas-video-20261212.timer` (one-shot con fecha 12-dic-2026). Ambos aparecen enabled/active; servicios oneshot están inactive actualmente. También existe `rclone-gdrive.service` enabled/active.
+- El journal confirma que la tarea de Mica se ejecutó el 12-dic-2026 y registró éxito en Facebook (`1588073816694658`) e Instagram (`17885219904663131`). Los reinicios posteriores solo registran que el timer volvió a arrancar; no muestran otra ejecución del servicio. No se deshabilitó ni modificó el timer, ya que es una unidad de sistema del usuario y el historial confirma la publicación completada.
+- El timer semanal activa `scripts/run_canonical_weekly_reporting.sh`, que recopila Page Insights, intenta YouTube Analytics y construye el informe. No se ejecutó manualmente durante esta auditoría.
+- No se encontraron LaunchAgents de usuario ni referencias a los diez scripts reubicados en los directorios locales inspeccionados. No hay cron jobs de sistema relacionados en `/etc/cron.d` o cron.daily/hourly.
+- No se encontraron procesos de Growth OS, scheduler, comments publisher ni Meta publisher activos en la instantánea consultada.
+
+Límite: no se inspeccionaron todos los servicios de sistema, unidades de otros usuarios, automatizaciones cloud ni paneles externos. No se tocaron timers, servicios ni logs.
+
+## 14. Endurecimiento acotado del estado de publicación Instagram
+
+Se corrigieron dos defectos en `modules/social/publish_state.py`:
+
+1. El estado JSON corrupto, inválido o perteneciente a otro tenant ahora lanza `PublishStateCorruptionError` y falla cerrado. Antes se reemplazaba silenciosamente en memoria por un estado vacío, lo que podía permitir reintentar slots que ya estaban publicados. El archivo corrupto no se sobrescribe.
+2. `_upsert()` ahora serializa la transacción read-modify-write mediante `exclusive_file_lock()` y vuelve a leer el estado dentro del lock, evitando que escritores concurrentes de distintos slots se sobrescriban mutuamente.
+
+Pruebas añadidas:
+- JSON corrupto no permite `is_due()` ni `record_success()` y permanece intacto.
+- Rechazo de tenant ajeno y estructura de jobs inválida.
+- Veinte escrituras concurrentes preservan los veinte jobs.
+
+Pruebas focales `tests/test_social_stabilization.py`: **10 passed**. Grupo Social ampliado: **66 passed en 4.05s**. `py_compile` y diff-check focal limpios.
+
+Graphify actualizado: **6,929 nodos, 18,069 raw edges**. Diagnose: 0 unverified nodes, 0 missing/dangling endpoints, 0 non-object edges; 13 self-loops y 323 pares dirigidos colapsados. Siete SQL no extraídos por falta de `tree_sitter_sql`; no se instaló dependencia.
+
+### Límites de esta corrección
+
+- El lock evita pérdida de actualizaciones del JSON, pero no reserva un job antes de la llamada externa a Meta. Dos procesos aún podrían publicar simultáneamente el mismo slot si ambos lo consideran due antes de que cualquiera registre éxito.
+- Un timeout después de aceptación remota sigue siendo ambiguo; no se puede decidir automáticamente si reintentar sin reconciliar con Meta o disponer de una clave de idempotencia soportada por la API.
+- Facebook `publish_meta_import_slots()` sigue dependiendo del Publication Log, que se escribe después del POST. No se modificó esa ruta porque el contrato seguro requiere estado previo y reconciliación por plataforma.
+- El test de concurrencia ejecuta writers concurrentes en hilos; el lock usado es interproceso (`flock`), pero esta prueba no sustituye un test multiproceso. El intento de test con `ProcessPoolExecutor` no concluyó en el entorno y fue retirado; no se cuenta como validación.
+
+### Suite completa después del endurecimiento del estado
+
+`python3 -m pytest -q`: **759 passed, 294 warnings, 47.76s**. Los warnings siguen siendo las deprecaciones SQLite de `core/growthos-core/growthos/storage/database.py`; no se modificó ese módulo.

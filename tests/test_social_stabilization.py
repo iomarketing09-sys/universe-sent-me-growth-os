@@ -19,6 +19,7 @@ from modules.social.publish_state import (
     STATUS_PUBLISHED,
     STATUS_RETRY,
     PublishJobStore,
+    PublishStateCorruptionError,
     job_key,
 )
 
@@ -225,3 +226,62 @@ def test_run_once_isolates_tenant_failures_and_applies_backoff(tmp_path, monkeyp
     )
     assert len(bad_state["jobs"]) == 1
     assert next(iter(bad_state["jobs"].values()))["status"] == STATUS_RETRY
+
+
+def test_corrupt_publish_state_fails_closed_without_overwriting(tmp_path):
+    store = PublishJobStore(tmp_path, "demo")
+    store.path.parent.mkdir(parents=True, exist_ok=True)
+    original = "{not valid json\n"
+    store.path.write_text(original, encoding="utf-8")
+
+    with pytest.raises(PublishStateCorruptionError):
+        store.is_due(job_key("demo", Item()))
+    with pytest.raises(PublishStateCorruptionError):
+        store.record_success(job_key("demo", Item()), Item(), "ig_123")
+
+    assert store.path.read_text(encoding="utf-8") == original
+
+
+def test_publish_state_rejects_cross_tenant_or_invalid_job_payload(tmp_path):
+    store = PublishJobStore(tmp_path, "demo")
+    store.path.parent.mkdir(parents=True, exist_ok=True)
+    store.path.write_text(
+        json.dumps({"version": 1, "tenant_id": "other", "jobs": {}}),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(PublishStateCorruptionError):
+        store.summary()
+
+    store.path.write_text(
+        json.dumps({"version": 1, "tenant_id": "demo", "jobs": {"bad": None}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(PublishStateCorruptionError):
+        store.summary()
+
+
+
+def test_publish_state_concurrent_writes_preserve_all_jobs(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    def record(index):
+        class ConcurrentItem:
+            date_str = "2027-01-01"
+            time_str = f"10:{index:02d}"
+            media_filename = f"asset-{index}.jpg"
+            post_type = "PHOTO"
+
+        store = PublishJobStore(tmp_path, "parallel")
+        key = f"Instagram|parallel|2027-01-01|10:{index:02d}|asset-{index}.jpg"
+        store.record_success(key, ConcurrentItem(), f"ig-{index}")
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(record, range(20)))
+
+    store = PublishJobStore(tmp_path, "parallel")
+    payload = json.loads(store.path.read_text(encoding="utf-8"))
+    assert len(payload["jobs"]) == 20
+    assert {job["publication_id"] for job in payload["jobs"].values()} == {
+        f"ig-{i}" for i in range(20)
+    }
