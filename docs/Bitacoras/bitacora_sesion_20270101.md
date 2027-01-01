@@ -265,3 +265,10 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 - `PublishJobStore` solo gobierna scheduler IG; no hay estado común FB/IG por slot. Se registra como unidad técnica prioritaria, sin patch todavía porque requiere contrato de idempotencia/recovery, inventario de writers y pruebas de crash para ambos publishers.
 - `docs/PENDIENTES_GROWTH_20261012.md` es snapshot histórico declarado, no backlog vigente. `docs/PENDIENTES_SOCIAL_2026-11-02.md` sí necesita reconciliación con implementación.
 - No se modificaron código, datos, timers ni publicaciones en esta profundización.
+
+
+### Validación global de la suite — 2027-01-01
+
+- Se ejecutó `python3 -m pytest -q` sobre el workspace actual: **754 passed, 294 warnings, 32.48s**.
+- Los warnings son deprecaciones de adaptadores/conversores de fecha SQLite en `core/growthos-core/growthos/storage/database.py` bajo Python 3.12+. No se modificó ese módulo.
+- La suite completa pasa en el estado actual del workspace; no implica validación de publicaciones o integraciones reales ni atribuye todos los cambios locales a esta sesión.

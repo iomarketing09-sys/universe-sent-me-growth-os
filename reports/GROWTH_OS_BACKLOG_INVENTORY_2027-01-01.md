@@ -83,3 +83,11 @@ Estos puntos son riesgos técnicos concretos para priorizar, no prueba de que ya
 - `docs/PENDIENTES_GROWTH_20261012.md` se declara expresamente snapshot histórico y no debe usarse como backlog vigente. Sus tareas no se reabren por aparecer en esa lista.
 - `docs/PENDIENTES_SOCIAL_2026-11-02.md` sí conserva fases sin reconciliar con implementación posterior; requiere una revisión por requisito y evidencia antes de actualizarse.
 - El handoff de Universe Metrics Writers contiene hallazgos históricos ya corregidos en esta rama y propuestas que requieren seguimiento. Debe reconciliarse con los commits/archivos actuales, no copiarse íntegro como lista de pendientes.
+
+## 9. Validación global del workspace
+
+Se ejecutó la suite completa disponible después de la revisión inicial:
+
+`python3 -m pytest -q`
+
+**Resultado: 754 passed, 294 warnings, 32.48s.** Los warnings observados son deprecaciones de adaptadores/conversores de fecha de SQLite en `core/growthos-core/growthos/storage/database.py` (Python 3.12+). No se modificó ese módulo en esta fase. El resultado demuestra que la suite actual pasa en el workspace presente; no atribuye cada cambio local a esta sesión ni prueba flujos reales con servicios externos.
