@@ -136,6 +136,7 @@ class PublishJobStore:
         max_delay_seconds: int = DEFAULT_MAX_DELAY_SECONDS,
         clock: Callable[[], datetime] = utc_now,
         claim_lease_seconds: int = DEFAULT_CLAIM_LEASE_SECONDS,
+        platform: str = "Instagram",
     ):
         if max_attempts < 1:
             raise ValueError("max_attempts debe ser mayor que cero")
@@ -151,6 +152,7 @@ class PublishJobStore:
         self.max_delay_seconds = max_delay_seconds
         self.clock = clock
         self.claim_lease_seconds = claim_lease_seconds
+        self.platform = str(platform or "Instagram")
         state_dir = self.base_path / "tenants" / tenant_id / "data" / "social"
         self.path = state_dir / "publish_state.json"
         self.dead_letter_path = state_dir / "dead_letter.jsonl"
@@ -236,7 +238,7 @@ class PublishJobStore:
         return PublishJob(
             key=key,
             tenant_id=self.tenant_id,
-            platform="Instagram",
+            platform=self.platform,
             date=str(getattr(item, "date_str", "")),
             time=str(getattr(item, "time_str", "")),
             asset_filename=str(getattr(item, "media_filename", "")),
@@ -373,13 +375,17 @@ class PublishJobStore:
         item: Any,
         reason: Any,
         now: Optional[datetime] = None,
+        *,
+        claim_token: Optional[str] = None,
     ) -> PublishJob:
         moment = now or self.clock()
         with exclusive_file_lock(self.path):
             payload = self._load()
             raw = payload["jobs"].get(key)
             job = PublishJob.from_dict(raw) if isinstance(raw, dict) else self._new_job(key, item)
-            if job.status in TERMINAL_STATUSES or job.status == STATUS_PUBLISHING:
+            if claim_token and (job.status != STATUS_PUBLISHING or job.claim_token != claim_token):
+                raise RuntimeError("Claim de publicación vencido o sustituido; se rechaza el bloqueo tardío")
+            if job.status in TERMINAL_STATUSES or (job.status == STATUS_PUBLISHING and not claim_token):
                 return job
             job.status = STATUS_BLOCKED
             job.last_attempt_at = _iso(moment)

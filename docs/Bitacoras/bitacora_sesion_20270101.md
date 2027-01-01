@@ -333,3 +333,11 @@ Suite completa posterior al claim previo Instagram: **762 passed, 294 warnings, 
 - Suite completa: **762 passed, 294 warnings, 59.13s**. Suite social focal: **69 passed**; tests de store: **13 passed**.
 - Graphify actualizado: **6,938 nodos, 18,127 raw edges**; diagnose 0 unverified, 0 non-object, 0 missing/dangling endpoints; 13 self-loops y 323 directed same-endpoint collapsed edges. Siete SQL no extraídos por falta de `tree_sitter_sql`; no se instaló dependencia.
 - Workspace conserva cambios ajenos/preexistentes: 131 modificados, 716 no rastreados y 12 eliminados. Se stagearon únicamente los hunks propios del claim, más los archivos nuevos de pruebas y documentación; el resto permanece fuera del commit.
+
+
+### Claim previo de Facebook — 2027-01-01
+
+- Graphify revisado para `publish_meta_import_slots()`, `publish_schedule_from_dryrun()`, `publish_single_slot()` y `record_scheduled_publication()`; se contrastaron callers con el código y tests.
+- Las tres rutas pasan por `_publish_facebook_claimed()` antes del publisher. Identidad de slot `facebook|tenant|fecha_local|hora_local`, sin asset en la clave. Estado por tenant con `platform=Facebook`.
+- Éxito durable antes del Publication Log. Fallos preflight/HTTP 4xx definitivo quedan blocked; timeout/transporte/5xx/sin ID quedan uncertain. No hay retry automático de uncertain.
+- Tests focales: **61 passed** incluyendo concurrencia de 8 workers con una sola llamada al publisher. No se hicieron publicaciones ni llamadas reales a Meta.

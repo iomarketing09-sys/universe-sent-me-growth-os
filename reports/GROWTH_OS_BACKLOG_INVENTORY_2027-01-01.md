@@ -173,3 +173,19 @@ Graphify actualizado: **6,929 nodos, 18,069 raw edges**. Diagnose: 0 unverified 
 `python3 -m pytest -q`: **759 passed, 294 warnings, 47.76s**. Los warnings siguen siendo las deprecaciones SQLite de `core/growthos-core/growthos/storage/database.py`; no se modificó ese módulo.
 
 Suite completa después del claim previo: `python3 -m pytest -q` — **762 passed, 294 warnings, 59.13s**. Los warnings son las deprecaciones SQLite preexistentes en `core/growthos-core/growthos/storage/database.py`.
+
+
+## 16. Claim previo para Facebook — tres rutas cubiertas
+
+Se extendió el mecanismo de reserva durable a las tres rutas de Facebook identificadas con Graphify: `publish_meta_import_slots()`, `publish_schedule_from_dryrun()` y `publish_single_slot()`. Las tres pasan por `_publish_facebook_claimed()` antes de invocar al publisher.
+
+- Identidad idempotente: `facebook|tenant|fecha_local|hora_local`, independiente del asset, para impedir que cambiar el archivo cree una segunda identidad del mismo slot.
+- Estado compartido por tenant en `tenants/<tenant>/data/social/publish_state.json`, con `platform=Facebook`.
+- Claim atómico con lock interproceso; solo un worker local puede iniciar el request del slot.
+- Éxito: `published` se persiste antes de actualizar Publication Log. Si la escritura del log falla después del éxito remoto, no se libera el claim ni se repite el POST.
+- Fallo local preflight o HTTP 4xx definitivo (excepto 408/429): `blocked`. Timeout, transporte, HTTP 5xx o resultado sin ID: `uncertain`, sin reintento automático.
+- Tests añadidos: éxito + segundo intento omitido; timeout en cuarentena; preflight bloqueado; ocho workers concurrentes producen una sola llamada al publisher.
+
+Pruebas focales: `tests/test_meta_publisher.py`, `tests/test_publication_context.py`, `tests/test_social_stabilization.py` — **61 passed**.
+
+Límites: el lock protege procesos que comparten el filesystem local. No existe idempotency key remota ni reconciliador automático Graph API. `uncertain` requiere inspección externa de Meta antes de resolver/reintentar. No se ejecutaron publicaciones reales.

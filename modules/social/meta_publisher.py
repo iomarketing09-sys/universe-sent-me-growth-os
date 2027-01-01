@@ -790,32 +790,45 @@ def publish_meta_import_slots(
             )
             continue
 
+        slot_context = {
+            "datetime_utc": scheduled_utc,
+            "description": caption,
+            "source_filename": "|".join(assets),
+            "asset_ref": assets[0],
+            "hypothesis_id": (row.get("Hypothesis ID") or "").strip(),
+            "experiment_id": (row.get("Experiment ID") or "").strip(),
+        }
         try:
             if post_type == "CAROUSEL":
-                result = publisher.publish_album(
+                publish_call = lambda: publisher.publish_album(
                     image_paths=[path or name for name, path in zip(assets, paths)],
                     caption=caption,
                     scheduled_publish_time=scheduled_utc,
                 )
             elif post_type in {"REEL", "VIDEO"}:
-                result = publisher.publish_video(
+                publish_call = lambda: publisher.publish_video(
                     video_path=paths[0] or assets[0],
                     description=caption,
                     scheduled_publish_time=scheduled_utc,
                     title=Path(assets[0]).stem,
                 )
             elif post_type == "TEXT":
-                result = publisher.publish_text(
+                publish_call = lambda: publisher.publish_text(
                     message=caption,
                     scheduled_publish_time=scheduled_utc,
                     link=(row.get("Link URL") or "").strip() or None,
                 )
             else:
-                result = publisher.publish_photo(
+                publish_call = lambda: publisher.publish_photo(
                     image_path=paths[0] or assets[0],
                     caption=caption,
                     scheduled_publish_time=scheduled_utc,
                 )
+            from modules.social.facebook_claim import publish_facebook_claimed
+
+            result = publish_facebook_claimed(
+                tenant_root, slot_context, publish_call, dry_run=publisher.dry_run
+            )
         except Exception as exc:  # noqa: BLE001 - se reporta por slot
             result = MetaResponse(success=False, error=f"{date} {time_str}: {exc}")
 
@@ -823,19 +836,6 @@ def publish_meta_import_slots(
             result.raw_response = {}
         result.raw_response.setdefault("slot", f"{date} {time_str}")
         result.raw_response.setdefault("post_type", post_type)
-        if result.success:
-            record_scheduled_publication(
-                tenant_root,
-                {
-                    "datetime_utc": scheduled_utc,
-                    "description": caption,
-                    "source_filename": assets[0],
-                    "asset_ref": assets[0],
-                    "hypothesis_id": (row.get("Hypothesis ID") or "").strip(),
-                    "experiment_id": (row.get("Experiment ID") or "").strip(),
-                },
-                result,
-            )
         results.append(result)
 
     return results
@@ -1078,58 +1078,52 @@ def publish_schedule_from_dryrun(
         caption = compose_caption(meta_data) or slot.get("description", "")
         link = meta_data.get("link_url", "")
         
+        slot_context = {
+            **slot,
+            "description": caption,
+            "hypothesis_id": meta_data.get("hypothesis_id", ""),
+            "experiment_id": meta_data.get("experiment_id", ""),
+        }
         try:
             if slot_type == "text":
-                result = publisher.publish_text(
+                publish_call = lambda: publisher.publish_text(
                     message=caption,
                     scheduled_publish_time=datetime_utc,
                     link=link if link else None,
                 )
-            
             elif slot_type == "media":
                 asset_path = resolve_asset_path(slot, tenant_root, meta_import)
                 is_video = source_filename and source_filename.endswith(".mp4")
-                
-                # En dry-run, no fallar si no se encuentra el asset
                 if asset_path is None and publisher.dry_run:
-                    # Usar mock response directamente
-                    result = publisher._mock_response("video" if is_video else "photo")
+                    publish_call = lambda: publisher._mock_response("video" if is_video else "photo")
                 elif is_video:
-                    result = publisher.publish_video(
+                    publish_call = lambda: publisher.publish_video(
                         video_path=asset_path,
                         description=caption,
                         scheduled_publish_time=datetime_utc,
                         title=asset_ref,
                     )
                 else:
-                    result = publisher.publish_photo(
+                    publish_call = lambda: publisher.publish_photo(
                         image_path=asset_path,
                         caption=caption,
                         scheduled_publish_time=datetime_utc,
                     )
             else:
-                result = MetaResponse(
-                    success=False,
-                    error=f"Tipo de slot desconocido: {slot_type}",
+                publish_call = lambda: MetaResponse(
+                    success=False, error=f"Tipo de slot desconocido: {slot_type}"
                 )
-        
+            from modules.social.facebook_claim import publish_facebook_claimed
+
+            result = publish_facebook_claimed(
+                tenant_root, slot_context, publish_call, dry_run=publisher.dry_run
+            )
         except Exception as e:
             result = MetaResponse(
                 success=False,
                 error=f"Error procesando slot {slot.get('slot_id')}: {e}",
             )
-        
         results.append(result)
-        if result.success and not publisher.dry_run:
-            record_scheduled_publication(
-                tenant_root,
-                {
-                    **slot,
-                    "hypothesis_id": meta_data.get("hypothesis_id", ""),
-                    "experiment_id": meta_data.get("experiment_id", ""),
-                },
-                result,
-            )
     
     return results
 
@@ -1196,53 +1190,48 @@ def publish_single_slot(
     caption = caption_override or compose_caption(meta_data) or slot.get("description", "")
     link = meta_data.get("link_url", "")
     
+    slot_context = {
+        **slot,
+        "description": caption,
+        "hypothesis_id": meta_data.get("hypothesis_id", ""),
+        "experiment_id": meta_data.get("experiment_id", ""),
+    }
     try:
         if slot_type == "text":
-            result = publisher.publish_text(
+            publish_call = lambda: publisher.publish_text(
                 message=caption,
                 scheduled_publish_time=datetime_utc,
                 link=link if link else None,
             )
-        
         elif slot_type == "media":
             asset_path = resolve_asset_path(slot, tenant_root, meta_import)
             is_video = source_filename and source_filename.endswith(".mp4")
-            
             if is_video:
-                result = publisher.publish_video(
+                publish_call = lambda: publisher.publish_video(
                     video_path=asset_path,
                     description=caption,
                     scheduled_publish_time=datetime_utc,
                     title=asset_ref,
                 )
             else:
-                result = publisher.publish_photo(
+                publish_call = lambda: publisher.publish_photo(
                     image_path=asset_path,
                     caption=caption,
                     scheduled_publish_time=datetime_utc,
                 )
         else:
-            result = MetaResponse(
-                success=False,
-                error=f"Tipo de slot desconocido: {slot_type}",
+            publish_call = lambda: MetaResponse(
+                success=False, error=f"Tipo de slot desconocido: {slot_type}"
             )
-    
+        from modules.social.facebook_claim import publish_facebook_claimed
+
+        result = publish_facebook_claimed(
+            tenant_root, slot_context, publish_call, dry_run=publisher.dry_run
+        )
     except Exception as e:
         result = MetaResponse(
             success=False,
             error=f"Error procesando slot {slot_id}: {e}",
-        )
-
-    if result.success and not publisher.dry_run:
-        record_scheduled_publication(
-            tenant_root,
-            {
-                **slot,
-                "description": caption,
-                "hypothesis_id": meta_data.get("hypothesis_id", ""),
-                "experiment_id": meta_data.get("experiment_id", ""),
-            },
-            result,
         )
 
     return result

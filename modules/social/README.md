@@ -46,11 +46,22 @@ como publicado o se vuelve a poner en cola. No usar `--release-dead` ni
 `uncertain`. El estado se muestra con `python3 scripts/social_publish_state.py
 --tenant <tenant> --json`, incluyendo `uncertain_jobs`.
 
-**Límite actual:** el claim previo está conectado al scheduler de Instagram.
-Facebook todavía usa `publication_log*.csv` como guard posterior al POST y no
-comparte este estado. El claim evita dos workers concurrentes del scheduler IG,
-pero no demuestra idempotencia exactly-once frente a Meta ni resuelve por sí
-solo timeouts ambiguos.
+El claim previo también cubre las tres rutas de Facebook: `publish_meta_import_slots()`,
+`publish_schedule_from_dryrun()` y `publish_single_slot()`. La identidad Facebook
+es `tenant + fecha/hora local`; cambiar el asset no crea una segunda identidad
+para el mismo slot. El estado se guarda en el mismo `publish_state.json` por tenant,
+con `platform=Facebook`.
+
+Una respuesta HTTP 4xx definitiva (salvo 408/429) o un fallo local de preflight
+queda en `blocked`. Un timeout, error de transporte, HTTP 5xx o resultado sin ID
+queda en `uncertain`, sin reintento automático. El éxito se persiste en el estado
+antes de actualizar `publication_log_week2.csv`; si falla la escritura del log,
+el estado evita repetir el POST y el error local queda registrado en la respuesta.
+
+**Límite residual:** el claim serializa workers locales que comparten el mismo
+filesystem y lock; no implementa una clave de idempotencia remota de Meta ni
+reconcilia automáticamente un timeout contra Graph API. Los slots `uncertain`
+requieren revisar Meta y resolverlos explícitamente antes de reintentar.
 
 ```bash
 # Preflight local de todos los slots del tenant

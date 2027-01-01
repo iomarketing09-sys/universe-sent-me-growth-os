@@ -22,6 +22,7 @@ from growth.meta_publisher import (
     publish_schedule_from_dryrun,
 )
 from modules.social.meta_publisher import record_scheduled_publication
+from modules.social.facebook_claim import publish_facebook_claimed
 
 
 class TestMetaPublisherInit:
@@ -558,3 +559,103 @@ def test_compose_caption_appends_hashtags_once():
     assert compose_caption(meta) == "Texto corto.\n\n#WilfredUSM #UniverseSentMe"
     meta["caption"] = "Texto corto. #WilfredUSM #UniverseSentMe"
     assert compose_caption(meta) == "Texto corto. #WilfredUSM #UniverseSentMe"
+
+
+def _facebook_slot():
+    return {
+        "datetime_utc": "2026-11-05T15:00:00+00:00",
+        "description": "Prueba Facebook",
+        "source_filename": "01.jpg",
+        "asset_ref": "01.jpg",
+    }
+
+
+def test_facebook_claim_is_persisted_before_and_after_success(tmp_path):
+    tenant = tmp_path / "tenants" / "demo"
+    tenant.mkdir(parents=True)
+    calls = []
+
+    result = publish_facebook_claimed(
+        tenant,
+        _facebook_slot(),
+        lambda: calls.append("called") or MetaResponse(success=True, post_id="fb_123"),
+        dry_run=False,
+    )
+
+    assert result.success is True
+    assert calls == ["called"]
+    state = json.loads((tenant / "data/social/publish_state.json").read_text())
+    job = next(iter(state["jobs"].values()))
+    assert job["platform"] == "Facebook"
+    assert job["status"] == "published"
+    assert job["publication_id"] == "fb_123"
+
+    duplicate = publish_facebook_claimed(
+        tenant,
+        _facebook_slot(),
+        lambda: calls.append("duplicate") or MetaResponse(success=True, post_id="fb_456"),
+        dry_run=False,
+    )
+    assert duplicate.success is False
+    assert duplicate.status == "published"
+    assert calls == ["called"]
+
+
+def test_facebook_ambiguous_timeout_is_quarantined_without_retry(tmp_path):
+    tenant = tmp_path / "tenants" / "demo"
+    tenant.mkdir(parents=True)
+
+    def timeout():
+        raise TimeoutError("request timed out")
+
+    result = publish_facebook_claimed(tenant, _facebook_slot(), timeout, dry_run=False)
+    assert result.status == "uncertain"
+    state = json.loads((tenant / "data/social/publish_state.json").read_text())
+    job = next(iter(state["jobs"].values()))
+    assert job["status"] == "uncertain"
+    assert job["next_attempt_at"] is None
+
+
+def test_facebook_explicit_preflight_failure_is_blocked(tmp_path):
+    tenant = tmp_path / "tenants" / "demo"
+    tenant.mkdir(parents=True)
+
+    result = publish_facebook_claimed(
+        tenant,
+        _facebook_slot(),
+        lambda: MetaResponse(success=False, error="Archivo no encontrado"),
+        dry_run=False,
+    )
+    assert result.status == "blocked"
+    state = json.loads((tenant / "data/social/publish_state.json").read_text())
+    assert next(iter(state["jobs"].values()))["status"] == "blocked"
+
+
+def test_facebook_concurrent_workers_only_one_calls_meta(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Lock
+    import time
+
+    tenant = tmp_path / "tenants" / "demo"
+    tenant.mkdir(parents=True)
+    calls = []
+    calls_lock = Lock()
+
+    def publish():
+        with calls_lock:
+            calls.append("called")
+        time.sleep(0.05)
+        return MetaResponse(success=True, post_id="fb_once")
+
+    def run_one(_):
+        return publish_facebook_claimed(tenant, _facebook_slot(), publish, dry_run=False)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(run_one, range(8)))
+
+    assert len(calls) == 1
+    assert sum(result.success for result in results) == 1
+    assert sum(result.status in {"publishing", "published"} for result in results) == 7
+    state = json.loads((tenant / "data/social/publish_state.json").read_text())
+    assert len(state["jobs"]) == 1
+    assert next(iter(state["jobs"].values()))["publication_id"] == "fb_once"
