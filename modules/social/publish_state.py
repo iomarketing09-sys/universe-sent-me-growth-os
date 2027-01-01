@@ -485,6 +485,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "tenant": args.tenant,
         "summary": store.summary(),
         "dead_letters": [job.to_dict() for job in store.dead_letters()],
+        "uncertain_jobs": [job.to_dict() for job in store.uncertain_jobs()],
         "released": changed,
     }
     if args.json:

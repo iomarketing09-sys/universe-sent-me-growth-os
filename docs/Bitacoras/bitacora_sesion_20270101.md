@@ -343,3 +343,11 @@ Suite completa posterior al claim previo Instagram: **762 passed, 294 warnings, 
 - Tests focales: **61 passed** incluyendo concurrencia de 8 workers con una sola llamada al publisher. No se hicieron publicaciones ni llamadas reales a Meta.
 
 Cierre de Facebook: helper aislado en `modules/social/facebook_claim.py`; suite completa **766 passed, 294 warnings, 33.71s**; py_compile y diff-check focal limpios. Graphify: **6,952 nodos, 18,183 raw edges**; diagnose 0 unverified, 0 non-object, 0 missing/dangling; 13 self-loops, 327 directed same-endpoint collapsed. Siete SQL no extraídos por falta de `tree_sitter_sql`; no se instaló dependencia. Commit `1dcb9b2` (`fix(social): claim Facebook slots before publish`) empujado y verificado en remoto, divergencia 0/0.
+
+
+### CLI Social y revisión de fases 3–5 — 2027-01-01
+
+- Corregido bug en `PublishJobStore` CLI: `uncertain_jobs` se mostraba en texto pero faltaba en payload; ahora está en texto/JSON y test cubre ambos.
+- Suite completa: **767 passed, 294 warnings, 33.21s**. Graphify actualizado: **6,953 nodos, 18,193 raw edges**; diagnose 0 unverified, 0 non-object, 0 missing/dangling; 13 self-loops, 327 directed same-endpoint collapsed.
+- Auditoría de fases: Stories imagen y Carousel IG tienen ruta/test; Facebook álbum cubre el equivalente de carrusel. No se certificó Reels IG ni Stories video. ImgBB/Catbox están implementados, Catbox bloqueado por preflight; no existe adaptador R2/S3.
+- El watchdog Operations no integra todavía estados dead/blocked/uncertain de Social. No se modificó `ops/services.yaml` ni se habilitaron alertas Telegram porque su activación puede producir notificaciones externas.

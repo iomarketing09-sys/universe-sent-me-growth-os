@@ -191,3 +191,23 @@ Pruebas focales: `tests/test_meta_publisher.py`, `tests/test_publication_context
 Límites: el lock protege procesos que comparten el filesystem local. No existe idempotency key remota ni reconciliador automático Graph API. `uncertain` requiere inspección externa de Meta antes de resolver/reintentar. No se ejecutaron publicaciones reales.
 
 Validación de cierre posterior a separar el helper en `modules/social/facebook_claim.py`: suite completa **766 passed, 294 warnings, 33.71s**; `py_compile` limpio; `git -c core.whitespace=cr-at-eol diff --check` focal limpio. Graphify actualizado: **6,952 nodos, 18,183 raw edges**; diagnose 0 unverified nodes, 0 non-object edges, 0 missing/dangling endpoints; 13 self-loops y 327 directed same-endpoint collapsed edges. Siete SQL siguen sin extraerse por ausencia de `tree_sitter_sql`; no se instaló dependencia.
+
+
+## 17. CLI de estado y observabilidad — hallazgo/corrección
+
+La inspección de `scripts/social_publish_state.py` detectó que el modo texto iteraba `payload["uncertain_jobs"]` sin incluir esa clave en el payload, provocando `KeyError` al consultar el estado. Se añadió `uncertain_jobs` al payload JSON/texto y una prueba que cubre ambos modos. Pruebas focales: **14 passed** en `tests/test_social_stabilization.py`; suite completa posterior: **767 passed, 294 warnings, 33.21s**.
+
+La observabilidad de Social todavía no está conectada al watchdog de Operations: `modules/operations/health.py` solo reconoce actualmente `comments_backlog` como workflow de negocio y `ops/services.yaml` no declara un monitor de `dead`/`blocked`/`uncertain` de Social. No se añadió automáticamente porque activar el workflow en el registro compartido podría generar notificaciones Telegram mediante los timers existentes. La implementación de un check local read-only es viable; habilitarlo en `ops/services.yaml` y activar alertas debe tratarse como una decisión de operación separada.
+
+## 18. Fase de infraestructura de assets — decisión pendiente
+
+El publisher Instagram soporta ImgBB y Catbox; el preflight bloquea Catbox para producción y exige ImgBB. No se encontró adaptador R2/S3 en `modules/social`. El cambio requiere elegir proveedor, bucket/endpoint, política de acceso público/URLs, retención y gestión de credenciales por tenant. No se instalaron dependencias ni se cambiaron `.env` o configuración. La implementación técnica queda preparada para después de definir el contrato del proveedor; no es seguro escogerlo unilateralmente.
+
+## 19. Estado de formatos — cobertura verificada
+
+- Instagram Stories de imagen: ruta `media_type=STORIES`, con contenedor, espera de estado y `media_publish`; preflight exige proporción vertical.
+- Instagram Carousel: crea children `is_carousel_item=true`, container padre `media_type=CAROUSEL` y publica el padre.
+- Facebook carousel equivalente: `publish_album()` sube fotos no publicadas y crea un feed post con attached_media.
+- Instagram Reels: el calendario de formatos y publisher actual deben seguir verificándose contra endpoint y requisitos de vídeo; no se declara soporte completo por el nombre del formato ni por el soporte de vídeo de Facebook.
+- Instagram/Facebook Stories de vídeo: permanecen fuera del alcance validado.
+- No se ejecutaron pruebas contra Meta real; los tests usan mocks.

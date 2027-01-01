@@ -332,3 +332,20 @@ def test_late_worker_cannot_overwrite_expired_uncertain_claim(tmp_path):
         store.record_success(key, Item(), "ig_late", claim_token=token)
     assert store.get(key).status == STATUS_UNCERTAIN
     assert store.get(key).publication_id is None
+
+
+def test_publish_state_cli_reports_uncertain_jobs_in_text_and_json(tmp_path, capsys):
+    store = PublishJobStore(tmp_path, "demo")
+    key = job_key("demo", Item())
+    token = store.claim(key, Item())
+    store.record_uncertain(key, Item(), "timeout", claim_token=token)
+
+    assert publish_state_main(["--tenant", "demo", "--base-path", str(tmp_path)]) == 0
+    text_output = capsys.readouterr().out
+    assert "uncertain:" in text_output
+    assert "timeout" in text_output
+
+    assert publish_state_main(["--tenant", "demo", "--base-path", str(tmp_path), "--json"]) == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert len(payload["uncertain_jobs"]) == 1
+    assert payload["uncertain_jobs"][0]["status"] == STATUS_UNCERTAIN
