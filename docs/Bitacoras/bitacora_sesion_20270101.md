@@ -272,3 +272,9 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 - Se ejecutó `python3 -m pytest -q` sobre el workspace actual: **754 passed, 294 warnings, 32.48s**.
 - Los warnings son deprecaciones de adaptadores/conversores de fecha SQLite en `core/growthos-core/growthos/storage/database.py` bajo Python 3.12+. No se modificó ese módulo.
 - La suite completa pasa en el estado actual del workspace; no implica validación de publicaciones o integraciones reales ni atribuye todos los cambios locales a esta sesión.
+
+
+### Revisión de eliminaciones y reorganización de Universe — 2027-01-01
+
+- Se inspeccionaron las 12 rutas eliminadas de `tenants/universe/` frente a posibles reemplazos en `data/` y `tools/`. `config.json` tiene copia idéntica en `data/config.json`; ocho utilidades tienen copias idénticas bajo `tools/`; `harvest_comments.py` y `reconcile_contexts.py` tienen ajustes de raíz/ruta; `assets_meme_text.csv` fue ampliado y contiene diferencias de transcripción en `data/assets_meme_text.csv`.
+- La evidencia sugiere una reorganización de rutas, pero no se hizo `git mv`, restore ni staging de esos cambios. Siguiente paso: buscar referencias activas a las rutas antiguas en Python, shell, systemd, cron y documentación; verificar callers y pruebas con Graphify antes de declarar la migración cerrada.

@@ -91,3 +91,15 @@ Se ejecutó la suite completa disponible después de la revisión inicial:
 `python3 -m pytest -q`
 
 **Resultado: 754 passed, 294 warnings, 32.48s.** Los warnings observados son deprecaciones de adaptadores/conversores de fecha de SQLite en `core/growthos-core/growthos/storage/database.py` (Python 3.12+). No se modificó ese módulo en esta fase. El resultado demuestra que la suite actual pasa en el workspace presente; no atribuye cada cambio local a esta sesión ni prueba flujos reales con servicios externos.
+
+## 10. Revisión de las doce eliminaciones de Universe
+
+Se compararon los blobs de HEAD con los posibles reemplazos actuales:
+
+- `tenants/universe/config.json` → `tenants/universe/data/config.json`: contenido idéntico.
+- Diez scripts/utilidades tienen una copia bajo `tenants/universe/tools/`; ocho son idénticas y dos tienen ajustes de ruta/comportamiento:
+  - `harvest_comments.py` cambia resolución de raíz/tenant y apunta a `tools/reconcile_contexts.py`.
+  - `reconcile_contexts.py` ajusta el cálculo de raíz al nuevo nivel de directorio.
+- `assets_meme_text.csv` tiene copia ampliada en `tenants/universe/data/assets_meme_text.csv`, con nuevas filas y diferencias de transcripción; no es una copia idéntica.
+
+La evidencia apunta a una reorganización de rutas de Universe, no a doce eliminaciones independientes. Aun así, no se ejecutó `git mv`, no se restauró nada y no se stagearon estos cambios: la migración debe verificarse contra imports, subprocess, servicios, scripts y consumidores antes de confirmar que no quedan referencias a las rutas antiguas.
