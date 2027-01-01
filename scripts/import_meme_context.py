@@ -103,8 +103,12 @@ def _ledger_index(tenant_root: Path) -> Dict[str, Dict[str, str]]:
 
 
 def _asset_text_index(tenant_root: Path) -> Dict[str, str]:
+    """Read the canonical data/ index, with legacy root-path fallback."""
+    data_path = tenant_root / "data" / "assets_meme_text.csv"
+    legacy_path = tenant_root / "assets_meme_text.csv"
+    path = data_path if data_path.is_file() or not legacy_path.exists() else legacy_path
     index: Dict[str, str] = {}
-    for row in _csv_rows(tenant_root / "assets_meme_text.csv"):
+    for row in _csv_rows(path):
         filename = str(row.get("filename") or "").strip()
         meme = str(row.get("meme_text") or "").strip()
         if filename and meme:

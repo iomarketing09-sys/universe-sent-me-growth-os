@@ -243,3 +243,34 @@ def test_backfill_no_inventa_meme_sin_fuente(tmp_path):
     assert import_meme_context.backfill_rows("universe", tmp_path)[0]["meme_text"] == ""
     assert import_meme_context.import_backfill("universe", tmp_path) == 0
     assert not (tenant / "publication_contexts.json").exists()
+
+
+def test_asset_text_index_prefers_canonical_data_path(tmp_path):
+    tenant = tmp_path / "tenants" / "universe"
+    _write_csv(
+        tenant / "data" / "assets_meme_text.csv",
+        ["filename", "meme_text"],
+        [{"filename": "asset.jpg", "meme_text": "Texto canónico"}],
+    )
+    _write_csv(
+        tenant / "assets_meme_text.csv",
+        ["filename", "meme_text"],
+        [{"filename": "asset.jpg", "meme_text": "Texto legacy"}],
+    )
+
+    assert import_meme_context._asset_text_index(tenant) == {
+        "asset.jpg": "Texto canónico"
+    }
+
+
+def test_asset_text_index_falls_back_to_legacy_path(tmp_path):
+    tenant = tmp_path / "tenants" / "universe"
+    _write_csv(
+        tenant / "assets_meme_text.csv",
+        ["filename", "meme_text"],
+        [{"filename": "asset.jpg", "meme_text": "Texto legacy"}],
+    )
+
+    assert import_meme_context._asset_text_index(tenant) == {
+        "asset.jpg": "Texto legacy"
+    }

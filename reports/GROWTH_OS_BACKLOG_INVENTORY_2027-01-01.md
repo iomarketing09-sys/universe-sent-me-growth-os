@@ -103,3 +103,17 @@ Se compararon los blobs de HEAD con los posibles reemplazos actuales:
 - `assets_meme_text.csv` tiene copia ampliada en `tenants/universe/data/assets_meme_text.csv`, con nuevas filas y diferencias de transcripción; no es una copia idéntica.
 
 La evidencia apunta a una reorganización de rutas de Universe, no a doce eliminaciones independientes. Aun así, no se ejecutó `git mv`, no se restauró nada y no se stagearon estos cambios: la migración debe verificarse contra imports, subprocess, servicios, scripts y consumidores antes de confirmar que no quedan referencias a las rutas antiguas.
+
+## 11. Corrección segura de ruta del índice de texto de memes
+
+La migración de `assets_meme_text.csv` a `tenants/<tenant>/data/assets_meme_text.csv` dejó un consumidor fuera de la convención: `scripts/import_meme_context.py::_asset_text_index()` solo leía la ruta legacy en la raíz del tenant. El archivo actual de Universe está en `data/`, por lo que el backfill de contextos podía no recuperar textos de ese índice.
+
+Corrección aplicada:
+
+- El importer ahora prefiere `data/assets_meme_text.csv` y conserva fallback a la ruta legacy para tenants antiguos.
+- Se añadieron dos pruebas: preferencia por ruta canónica cuando ambas existen y fallback legacy cuando no existe `data/`.
+- Pruebas: `tests/test_import_meme_context.py` — **5 passed**.
+- `py_compile` y `git diff --check` focalizados: limpios.
+- Graphify actualizado: **6,922 nodos, 18,041 raw edges**; diagnose: 0 unverified nodes, 0 missing/dangling endpoints y 0 non-object edges; 13 self-loops y 322 pares dirigidos colapsados. Siete archivos SQL siguen sin extraerse por falta de `tree_sitter_sql`; no se instaló dependencia.
+
+La corrección no ejecutó backfill ni escribió `publication_contexts.json`; solo repara la resolución de la fuente para futuras ejecuciones explícitas.

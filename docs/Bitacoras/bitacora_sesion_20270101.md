@@ -278,3 +278,11 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 
 - Se inspeccionaron las 12 rutas eliminadas de `tenants/universe/` frente a posibles reemplazos en `data/` y `tools/`. `config.json` tiene copia idéntica en `data/config.json`; ocho utilidades tienen copias idénticas bajo `tools/`; `harvest_comments.py` y `reconcile_contexts.py` tienen ajustes de raíz/ruta; `assets_meme_text.csv` fue ampliado y contiene diferencias de transcripción en `data/assets_meme_text.csv`.
 - La evidencia sugiere una reorganización de rutas, pero no se hizo `git mv`, restore ni staging de esos cambios. Siguiente paso: buscar referencias activas a las rutas antiguas en Python, shell, systemd, cron y documentación; verificar callers y pruebas con Graphify antes de declarar la migración cerrada.
+
+
+### Corrección de resolución del índice de memes — 2027-01-01
+
+- La búsqueda de referencias confirmó que `scripts/import_meme_context.py::_asset_text_index()` aún leía solo `tenants/<tenant>/assets_meme_text.csv`, mientras la ruta canónica ya es `data/assets_meme_text.csv`.
+- Se corrigió para preferir `data/` y conservar fallback legacy. Se añadieron pruebas para ambas rutas. `tests/test_import_meme_context.py`: **5 passed**; `py_compile` y diff-check focal limpio.
+- Graphify actualizado: 6,922 nodos, 18,041 raw edges. Diagnose: 0 unverified, 0 missing/dangling endpoints, 0 non-object edges; 13 self-loops, 322 pares dirigidos colapsados. Siete SQL no extraídos por falta de `tree_sitter_sql`; no se instaló dependencia.
+- No se ejecutó backfill ni se modificó `publication_contexts.json`.
