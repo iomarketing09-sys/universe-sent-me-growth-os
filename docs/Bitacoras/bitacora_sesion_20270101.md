@@ -244,3 +244,15 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 - Pruebas focales: 29 passed. Diff-check focal limpio. No dedupe, backfill, sync Meta, overlay, conexión a consumidores, cambios de Publication Log/Hypothesis Bank, commit, push ni deploy.
 - Informe de cierre: `tenants/universe/reports/asset_publication_reconciliation_2026/closure_review_2027-01-01.md`.
 - Los 408 casos deferred no se consideran reparados: requieren evidencia adicional o revisión individual. La capa append-only continúa aislada.
+
+
+## Inventario inicial del backlog Growth OS — 2027-01-01
+
+- Fernando autorizó avanzar con el trabajo que no requiere aprobación adicional, incluyendo uso sistemático de Graphify.
+- Se incorporó a `skills/growth-cgo/references/governance.md` la política de cambios, commits incrementales y push rutinario; `skills/growth-cgo/SKILL.md` enlaza la referencia. Los dos hunks propios se separaron de cambios preexistentes mediante staging selectivo. Commit `282f9ab` (`docs(cgo): define incremental commit governance`) empujado a `origin/feat/social-stories-scheduler`; HEAD y upstream verificados idénticos.
+- Inventario Git observado: 130 rutas modificadas, 714 no rastreadas y 12 eliminadas. Hay cambios mezclados y artefactos de varios tenants; no se limpió, restauró ni añadió en bloque ningún archivo.
+- Documento de Social de noviembre está desactualizado: Fases 2–5 no son todas pendientes ni están cerradas. El código muestra estado/idempotencia IG, Stories de imagen, carruseles/álbumes, TikTok Inbox y dead-letter; quedan brechas de estado unificado FB/IG, cobertura de formatos, R2/S3 y observabilidad integral.
+- Pruebas focales Social ejecutadas: 63 passed en 2.85s. No se hicieron publicaciones reales ni pruebas de red.
+- Graphify 0.9.138: diagnóstico 6,919 nodos, 18,034 raw edges, 0 unverified nodes, 0 missing/dangling endpoints, 0 non-object edges; 13 self-loops y 322 pares dirigidos colapsados. Se consultaron callers de publicación; `run_once` requiere desambiguación por dos definiciones.
+- Informe inicial: `reports/GROWTH_OS_BACKLOG_INVENTORY_2027-01-01.md`. Es diagnóstico preliminar, no auditoría exhaustiva ni permiso para alterar datos o decisiones.
+- Próximo paso: inventariar rutas por procedencia/unidad, revisar por separado las 12 eliminaciones y clasificar cambios mezclados antes de decidir qué puede cerrarse.

@@ -1,0 +1,68 @@
+# Inventario inicial del backlog — Growth OS
+
+**Fecha:** 2027-01-01
+**Estado:** diagnóstico inicial; no es una auditoría completa ni autoriza cambios de negocio.
+**Rama:** `feat/social-stories-scheduler`
+
+## 1. Estado del workspace
+
+En la inspección inicial se encontraron 130 rutas modificadas, 714 rutas no rastreadas y 12 rutas eliminadas. Los conteos son del `git status --porcelain` al momento del inventario y pueden variar mientras timers y operadores continúan trabajando.
+
+Distribución aproximada por área reportada por Git:
+
+- `modules/`: 70 entradas de estado.
+- `tests/`: 40.
+- `tenants/universe/`: 608 (incluye un directorio de datos/artefactos muy amplio).
+- `tenants/flexi/`: 44.
+- `tenants/micas-art-deco/`: 41.
+- `tenants/bam-in-a-can/`: 3.
+- `tenants/firma-bordados/`: 6.
+- `tenants/graent/`: 1.
+- `docs/`: 14.
+- `scripts/`: 14.
+
+Estos números cuentan entradas de estado, no tareas ni archivos necesariamente listos para commit. Hay cambios mezclados en módulos y pruebas, además de datos operativos, respaldos, informes, assets y artefactos Graphify. No se debe usar `git add -A`, limpiar el workspace ni inferir que todo pertenece a una sola iniciativa.
+
+## 2. Cambios que requieren clasificación antes de tocarse
+
+- Doce rutas eliminadas bajo `tenants/universe/` incluyen `config.json`, scripts de comentarios, utilidades de contexto y otros scripts. No se restauran ni se consolidan sin determinar si son retiros intencionales o cambios de otra tarea.
+- Los cambios de `modules/intelligence/`, `modules/social/`, `modules/communications/` y `modules/cgo/` están mezclados con modificaciones previas. Se requiere inspección por archivo/hunk y pruebas focales antes de asignarles estado.
+- `tenants/universe/` contiene múltiples fuentes activas, históricos, backups, logs, snapshots, exports y artefactos de conciliación. No tratarlos como una sola unidad de datos ni como candidatos automáticos a versionado.
+- `graphify-out/` aparece como no rastreado. Se conserva sin limpieza; antes de decidir versionarlo o ignorarlo, revisar `.gitignore`, configuración y política del repositorio.
+
+## 3. Hallazgos iniciales: Social
+
+El documento `docs/PENDIENTES_SOCIAL_2026-11-02.md` está desactualizado en su estado general: afirma que solo la Fase 1 está implementada y mantiene las Fases 2–5 pendientes, pero el código y las pruebas actuales muestran implementaciones posteriores.
+
+Evidencia inspeccionada:
+
+- **Estado e idempotencia:** `modules/social/publish_state.py` implementa `PublishJob`, claves idempotentes, estados persistentes, backoff y dead-letter para Instagram. `tests/test_social_stabilization.py` cubre reintentos, dead-letter e idempotencia. Facebook conserva su ruta de calendario/Publication Log, pero no se ha demostrado un estado unificado y atómico de job pre-publicación entre FB e IG. La Fase 2 es parcial, no cerrada.
+- **Formatos:** Instagram Stories de imagen, carrusel y Facebook álbum tienen rutas y pruebas. TikTok Inbox Upload tiene adaptador y pruebas, pero no equivale a publicación pública. Reels/Stories de video y Facebook Stories no se consideran cerrados sin validación específica de endpoints y flujo.
+- **Assets:** ImgBB es el host actual de subida de imágenes de IG. El código aún reconoce Catbox, aunque preflight lo bloquea para producción. No se ha implementado ni validado R2/S3 como host primario/fallback. Fase 4 parcial.
+- **Observabilidad:** existe estado persistente por tenant, dead-letter y CLI de consulta/liberación. No se ha verificado integración completa con watchdog de Operations y Telegram ni observabilidad uniforme de todos los publishers. Fase 5 parcial.
+
+Pruebas focales ejecutadas en esta revisión:
+
+`python3 -m pytest -q tests/test_social_stabilization.py tests/test_ig_stories.py tests/test_ig_carousel.py tests/test_meta_publisher.py tests/test_meta_publisher_security.py tests/test_tiktok_publisher.py tests/test_ig_scheduler_metrics_coordination.py`
+
+**Resultado: 63 passed in 2.85s.** Esto valida los casos cubiertos, no certifica el cierre integral de Social ni comportamiento real contra Meta/TikTok.
+
+## 4. Graphify
+
+- Versión: `0.9.138`.
+- Diagnóstico consultado: 6,919 nodos; 18,034 raw edges; 0 nodos no verificados; 0 endpoints faltantes; 0 dangling endpoints; 0 non-object edges; 13 self-loops; 322 aristas dirigidas colapsadas por compartir endpoints.
+- Se consultaron callers de `publish_meta_import_slots` y se intentó desambiguar `run_once`; la segunda consulta reportó dos definiciones y requiere `Class.method` o `FILE:NAME`.
+- Graphify se utilizará para cada área antes de cambios estructurales y se actualizará/diagnosticará después de esos cambios. El diagnóstico global no sustituye el análisis de cobertura, dispatch dinámico ni revisión de código.
+
+## 5. Secuencia de trabajo propuesta
+
+1. Construir manifiesto exacto de archivos por estado, tenant, tipo y probable unidad de trabajo; diferenciar cambios rastreados, no rastreados y eliminaciones.
+2. Clasificar cada grupo como terminado, en curso, ajeno/preexistente, dato operativo, backup, generado, bloqueado o requiere decisión.
+3. Revisar por prioridad los riesgos de integridad de datos y publicación, empezando por escritores/ledgers y estado/idempotencia.
+4. Reconciliar documentos de pendientes con implementación y pruebas actuales; actualizar estado solo cuando exista evidencia.
+5. Ejecutar pruebas por dominio, Graphify antes/después de cambios estructurales y diff-check focal.
+6. Commit y push incremental únicamente de unidades propias, terminadas y verificadas; mantener fuera los cambios mezclados o ajenos.
+
+## 6. Límites de esta revisión
+
+No se restauraron ni borraron archivos. No se modificaron ledgers de negocio, calendarios, credenciales, timers ni publicaciones externas. No se hizo merge a Canon ni deploy. No se ejecutó una suite completa del repositorio. El inventario requiere ampliación por módulo/tenant y revisión de procedencia antes de cualquier limpieza.
