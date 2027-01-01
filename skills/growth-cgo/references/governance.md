@@ -86,3 +86,21 @@ Lead → CRO Audit → Funnel Config → Content → tenant-auditor → Publish
 ---
 
 *Actualizado: 15 Octubre 2026*
+
+---
+
+## Ciclo de cambios, commits y sincronización remota
+
+Esta política aplica al trabajo rutinario de mantenimiento y desarrollo en ramas de trabajo del repositorio Growth OS. No autoriza operaciones sobre Canon ni despliegues.
+
+1. **Cerrar por unidades pequeñas.** Al completar una unidad funcional coherente, ejecutar sus pruebas focales, validaciones pertinentes y revisión del diff. No acumular varias tareas terminadas en un único commit grande.
+2. **Stage selectivo obligatorio.** Añadir únicamente archivos o hunks pertenecientes a esa unidad. Está prohibido usar `git add -A` o `git add .` en un workspace con cambios preexistentes, de otros tenants o de otros autores.
+3. **Separar cambios mezclados.** Si un archivo contiene cambios propios y ajenos, usar staging por hunks solo cuando la separación sea inequívoca y verificable. Si no es seguro, dejar el archivo fuera del commit y documentar el bloqueo; nunca descartar ni reformatear cambios ajenos.
+4. **Revisar antes de confirmar.** Ejecutar y revisar `git diff --cached --name-status`, `git diff --cached --check` y el diff staged completo. Confirmar que no haya secretos, credenciales, archivos temporales, assets no autorizados ni datos operativos que no deban versionarse.
+5. **Commit incremental.** Tras validación satisfactoria, crear un commit con formato `type(scope): description`, limitado a la unidad terminada. Si las pruebas fallan, no presentar la unidad como cerrada ni crear un commit de cierre.
+6. **Push rutinario autorizado.** El push a la rama de trabajo actual está autorizado como parte del ciclo ordinario después del commit. Antes de empujar, comprobar upstream y divergencia; después, verificar que HEAD y upstream estén sincronizados. No usar force push ni reescritura destructiva de historia.
+7. **Preservación del workspace.** Los cambios no terminados o ajenos permanecen intactos y fuera del staging. Un workspace con cambios pendientes no se considera limpio aunque el commit propio esté sincronizado.
+8. **Operaciones que siguen requiriendo autorización específica.** Merge a Canon, deploy, cambios de configuración/credenciales, publicación o programación externa, borrado de datos, migraciones destructivas, force push y cualquier acción irreversible de negocio. La autorización general de commit/push no se extiende a estas operaciones.
+9. **Trazabilidad.** Registrar en la bitácora existente el alcance, pruebas, commit y resultado del push. Mantener los pendientes no resueltos identificados con dueño, dependencia y siguiente paso; no ocultarlos mediante commits parciales.
+
+**Criterio de cierre:** una unidad se considera cerrada cuando sus pruebas y controles pasan, su commit contiene solo el cambio previsto y el push rutinario queda verificado. El resto del backlog continúa abierto y debe permanecer visible.
