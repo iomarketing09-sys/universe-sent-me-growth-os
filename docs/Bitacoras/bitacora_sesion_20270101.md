@@ -325,3 +325,11 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 - Límite: claim conectado solo a Instagram. Facebook no tiene claim pre-POST. No hay reconciliación remota automática; uncertain requiere revisión humana en Meta. No se ejecutaron publishers reales, timers ni API calls.
 
 Suite completa posterior al claim previo Instagram: **762 passed, 294 warnings, 59.13s**. Warnings SQLite preexistentes en `core/growthos-core/growthos/storage/database.py`; sin cambios a ese módulo.
+
+### Cierre incremental del claim previo Instagram — 2027-01-01
+
+- Commit: `bd4789f` — `fix(social): claim Instagram slots before publish`.
+- Push verificado a `origin/feat/social-stories-scheduler`; HEAD y upstream iguales (`bd4789f49ea994e6a6dd73ccd62a3de4a30a3058`), divergencia `0 0`.
+- Suite completa: **762 passed, 294 warnings, 59.13s**. Suite social focal: **69 passed**; tests de store: **13 passed**.
+- Graphify actualizado: **6,938 nodos, 18,127 raw edges**; diagnose 0 unverified, 0 non-object, 0 missing/dangling endpoints; 13 self-loops y 323 directed same-endpoint collapsed edges. Siete SQL no extraídos por falta de `tree_sitter_sql`; no se instaló dependencia.
+- Workspace conserva cambios ajenos/preexistentes: 131 modificados, 716 no rastreados y 12 eliminados. Se stagearon únicamente los hunks propios del claim, más los archivos nuevos de pruebas y documentación; el resto permanece fuera del commit.
