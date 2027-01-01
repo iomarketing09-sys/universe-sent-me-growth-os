@@ -291,3 +291,11 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 ### Suite completa posterior a la corrección de ruta — 2027-01-01
 
 - Se reejecutó `python3 -m pytest -q` después del fix de `import_meme_context`: **756 passed, 294 warnings, 33.32s**. No se introdujeron fallos.
+
+
+### Verificación de configuración y scripts movidos — 2027-01-01
+
+- Se verificó que `resolve_config_path()` está conectado a `TenantRegistry`, comentarios y CGO tracks; Revenue, Leads, Monetization y `run_monetization_sync.py` admiten las dos ubicaciones. Universe no conserva config legacy. Las configuraciones `whatsapp/config.json` son independientes.
+- La búsqueda literal de rutas antiguas de los diez scripts movidos no encontró referencias en Operations, scripts, modules, tests ni .github. Graphify confirmó scripts y relación de `reconcile_contexts.py` con el importador canónico.
+- Regresiones de configuración/consumidores: **152 passed en 39.92s**. `py_compile tenants/universe/tools/*.py` limpio.
+- No se ejecutaron entrypoints operativos ni se modificaron timers. Queda pendiente inspeccionar automatizaciones privadas/locales del equipo (cron/systemd/launch agents y comandos fuera del repo); no se declara cerrada esa parte.

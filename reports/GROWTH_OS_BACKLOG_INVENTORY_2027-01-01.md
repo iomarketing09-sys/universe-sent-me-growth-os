@@ -121,3 +121,13 @@ La corrección no ejecutó backfill ni escribió `publication_contexts.json`; so
 ### Suite completa posterior a la corrección
 
 Después del ajuste del importer se volvió a ejecutar `python3 -m pytest -q`: **756 passed, 294 warnings, 33.32s**. Se mantienen los warnings de deprecación SQLite descritos arriba. El cambio no introdujo fallos en la suite.
+
+## 12. Verificación de configuración y entrypoints reubicados
+
+- `modules/identity/config.py::resolve_config_path()` soporta la ubicación histórica y `data/config.json`. Los consumidores inspeccionados (`TenantRegistry`, comentarios y CGO tracks) llaman al resolver. Universe no conserva el config legacy, por lo que no hay colisión entre dos copias en ese tenant.
+- Los módulos Revenue, Leads y Monetization y `run_monetization_sync.py` comprueban explícitamente ambas ubicaciones. La ruta de configuración propia de WhatsApp (`tenants/<id>/whatsapp/config.json`) es distinta y no forma parte de esta migración.
+- La búsqueda literal de rutas antiguas de los diez scripts movidos no encontró referencias en `Operations`, `scripts`, `modules`, `tests` ni `.github`. Los entrypoints documentados de comentarios usan `tenants/universe/tools/`. Graphify confirma los nodos de scripts reubicados y las conexiones internas de `reconcile_contexts.py` al importador canónico.
+- Pruebas de configuración y consumidores: **152 passed en 39.92s**. `py_compile` de `tenants/universe/tools/*.py`: limpio.
+- Límite: la búsqueda estática no certifica tareas privadas de cron/systemd, launch agents del usuario, ni comandos almacenados fuera del repo. No se ejecutaron scripts operativos ni se modificaron servicios/timers.
+
+**Estado de AUD-02/AUD-03:** código y referencias versionadas del repositorio verificados; queda pendiente validar automatizaciones locales del equipo y cualquier invocación externa no versionada antes de cerrar definitivamente.
