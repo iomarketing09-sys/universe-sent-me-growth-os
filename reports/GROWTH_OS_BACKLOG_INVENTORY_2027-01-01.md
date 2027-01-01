@@ -117,3 +117,7 @@ Corrección aplicada:
 - Graphify actualizado: **6,922 nodos, 18,041 raw edges**; diagnose: 0 unverified nodes, 0 missing/dangling endpoints y 0 non-object edges; 13 self-loops y 322 pares dirigidos colapsados. Siete archivos SQL siguen sin extraerse por falta de `tree_sitter_sql`; no se instaló dependencia.
 
 La corrección no ejecutó backfill ni escribió `publication_contexts.json`; solo repara la resolución de la fuente para futuras ejecuciones explícitas.
+
+### Suite completa posterior a la corrección
+
+Después del ajuste del importer se volvió a ejecutar `python3 -m pytest -q`: **756 passed, 294 warnings, 33.32s**. Se mantienen los warnings de deprecación SQLite descritos arriba. El cambio no introdujo fallos en la suite.

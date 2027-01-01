@@ -286,3 +286,8 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 - Se corrigió para preferir `data/` y conservar fallback legacy. Se añadieron pruebas para ambas rutas. `tests/test_import_meme_context.py`: **5 passed**; `py_compile` y diff-check focal limpio.
 - Graphify actualizado: 6,922 nodos, 18,041 raw edges. Diagnose: 0 unverified, 0 missing/dangling endpoints, 0 non-object edges; 13 self-loops, 322 pares dirigidos colapsados. Siete SQL no extraídos por falta de `tree_sitter_sql`; no se instaló dependencia.
 - No se ejecutó backfill ni se modificó `publication_contexts.json`.
+
+
+### Suite completa posterior a la corrección de ruta — 2027-01-01
+
+- Se reejecutó `python3 -m pytest -q` después del fix de `import_meme_context`: **756 passed, 294 warnings, 33.32s**. No se introdujeron fallos.
