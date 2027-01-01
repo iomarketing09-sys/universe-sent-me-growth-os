@@ -1,0 +1,26 @@
+{
+  "mode": "dry_run_read_only",
+  "tenant": "universe",
+  "source_files": [
+    "/home/universe-sent-me/growth-os/tenants/universe/metrics/metrics_snapshot_log.csv",
+    "/home/universe-sent-me/growth-os/tenants/universe/experiment_log.csv"
+  ],
+  "snapshot_rows_read": 1296,
+  "observation_rows_read": 418,
+  "standard_snapshot_groups": 1008,
+  "comparison_counts": {
+    "ambiguous_observations": 183,
+    "match": 382,
+    "metric_mismatch": 2,
+    "missing_observation": 155,
+    "no_data": 54,
+    "pending": 16,
+    "presence_only": 216
+  },
+  "output_csv": "/home/universe-sent-me/growth-os/tenants/universe/reports/asset_publication_reconciliation_2026/snapshot_observation_dry_run_v1_2027-01-01.csv",
+  "canonical_sources_modified": false,
+  "numeric_policy": "Captured only; No_Data/Pending/Failed are never converted to zero.",
+  "identity_policy": "platform + normalized publication identity; short/compound aliases only for Facebook.",
+  "e0_policy": "presence only; Experiment Log has no E0 field.",
+  "decision_policy": "no merge, no maximum selection, no repair, no write to canonical ledgers."
+}

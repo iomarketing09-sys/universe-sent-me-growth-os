@@ -1,0 +1,86 @@
+{
+  "generated_on": "2027-01-01",
+  "source_snapshot_rows": 1296,
+  "alias_groups": 201,
+  "classification_counts": {
+    "same_metrics_different_capture_time": 56,
+    "quantitative_conflict": 140,
+    "status_conflict": 5
+  },
+  "metric_conflict_groups": 140,
+  "publication_log_groups_matched": 198,
+  "alias_groups_without_publication_log_match": 3,
+  "publication_log_temporal_discrepancies": [
+    {
+      "canonical_suffix_id": "122185545513072582",
+      "rows": [
+        {
+          "date": "2026-12-23",
+          "time": "11:00",
+          "platform": "Facebook",
+          "piece": "🎁\n\n#UniverseSentMe #humor",
+          "asset_filename": "2612124 - Kiri - Yo abriendo mi regalo del intercambio después de haber dado algo carísimo.jpg",
+          "status": "scheduled",
+          "publication_id": "122185545513072582",
+          "published_at": "",
+          "reach": "",
+          "interactions": "",
+          "DMs": "",
+          "leads": ""
+        },
+        {
+          "date": "2026-12-23",
+          "time": "11:01",
+          "platform": "Facebook",
+          "piece": "🎁  #UniverseSentMe #humor",
+          "asset_filename": "",
+          "status": "published",
+          "publication_id": "1036844829507460_122185545513072582",
+          "published_at": "2026-12-23T17:01:17+00:00",
+          "reach": "",
+          "interactions": "",
+          "DMs": "",
+          "leads": ""
+        }
+      ]
+    },
+    {
+      "canonical_suffix_id": "122186002347072582",
+      "rows": [
+        {
+          "date": "2026-12-26",
+          "time": "11:00",
+          "platform": "Facebook",
+          "piece": "📱\n\n#UniverseSentMe #humor",
+          "asset_filename": "2612032 - Kael - Mi proposito de ano nuevo es el mismo del ano pasado nomas le cambie la fecha.jpg",
+          "status": "published",
+          "publication_id": "122186002347072582",
+          "published_at": "2026-12-26T17:01:04+00:00",
+          "reach": "",
+          "interactions": "",
+          "DMs": "",
+          "leads": ""
+        },
+        {
+          "date": "2026-12-26",
+          "time": "11:01",
+          "platform": "Facebook",
+          "piece": "📱  #UniverseSentMe #humor",
+          "asset_filename": "",
+          "status": "published",
+          "publication_id": "1036844829507460_122186002347072582",
+          "published_at": "2026-12-26T17:01:03+00:00",
+          "reach": "",
+          "interactions": "",
+          "DMs": "",
+          "leads": ""
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "metrics_snapshot_log.csv": "6e002d566c7709ac33e73491ec9779a3bc27cdb0307860f529fcc98123e808da",
+    "publication_log_week2.csv": "7fba53f82a407c054db7df5ca96884b1e3efe6a08422f1cf8cf38ff20df5108b"
+  },
+  "policy": "No source rows changed, merged, or deleted. Each alias snapshot remains separately represented."
+}
