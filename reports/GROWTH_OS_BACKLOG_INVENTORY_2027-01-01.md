@@ -189,3 +189,5 @@ Se extendió el mecanismo de reserva durable a las tres rutas de Facebook identi
 Pruebas focales: `tests/test_meta_publisher.py`, `tests/test_publication_context.py`, `tests/test_social_stabilization.py` — **61 passed**.
 
 Límites: el lock protege procesos que comparten el filesystem local. No existe idempotency key remota ni reconciliador automático Graph API. `uncertain` requiere inspección externa de Meta antes de resolver/reintentar. No se ejecutaron publicaciones reales.
+
+Validación de cierre posterior a separar el helper en `modules/social/facebook_claim.py`: suite completa **766 passed, 294 warnings, 33.71s**; `py_compile` limpio; `git -c core.whitespace=cr-at-eol diff --check` focal limpio. Graphify actualizado: **6,952 nodos, 18,183 raw edges**; diagnose 0 unverified nodes, 0 non-object edges, 0 missing/dangling endpoints; 13 self-loops y 327 directed same-endpoint collapsed edges. Siete SQL siguen sin extraerse por ausencia de `tree_sitter_sql`; no se instaló dependencia.

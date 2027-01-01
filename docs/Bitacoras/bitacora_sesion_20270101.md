@@ -341,3 +341,5 @@ Suite completa posterior al claim previo Instagram: **762 passed, 294 warnings, 
 - Las tres rutas pasan por `_publish_facebook_claimed()` antes del publisher. Identidad de slot `facebook|tenant|fecha_local|hora_local`, sin asset en la clave. Estado por tenant con `platform=Facebook`.
 - Éxito durable antes del Publication Log. Fallos preflight/HTTP 4xx definitivo quedan blocked; timeout/transporte/5xx/sin ID quedan uncertain. No hay retry automático de uncertain.
 - Tests focales: **61 passed** incluyendo concurrencia de 8 workers con una sola llamada al publisher. No se hicieron publicaciones ni llamadas reales a Meta.
+
+Cierre de Facebook: helper aislado en `modules/social/facebook_claim.py`; suite completa **766 passed, 294 warnings, 33.71s**; py_compile y diff-check focal limpios. Graphify: **6,952 nodos, 18,183 raw edges**; diagnose 0 unverified, 0 non-object, 0 missing/dangling; 13 self-loops, 327 directed same-endpoint collapsed. Siete SQL no extraídos por falta de `tree_sitter_sql`; no se instaló dependencia. Commit `1dcb9b2` (`fix(social): claim Facebook slots before publish`) empujado y verificado en remoto, divergencia 0/0.
