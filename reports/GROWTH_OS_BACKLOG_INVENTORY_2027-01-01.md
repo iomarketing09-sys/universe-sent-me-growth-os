@@ -66,3 +66,20 @@ Pruebas focales ejecutadas en esta revisión:
 ## 6. Límites de esta revisión
 
 No se restauraron ni borraron archivos. No se modificaron ledgers de negocio, calendarios, credenciales, timers ni publicaciones externas. No se hizo merge a Canon ni deploy. No se ejecutó una suite completa del repositorio. El inventario requiere ampliación por módulo/tenant y revisión de procedencia antes de cualquier limpieza.
+
+## 7. Hallazgos de integridad de publicación que requieren unidad técnica propia
+
+La inspección de código amplió el diagnóstico de Social:
+
+- `PublishJobStore` de Instagram escribe JSON mediante temporal + `os.replace`, pero `_load()` devuelve un estado vacío cuando el JSON está corrupto o tiene forma inválida. En un estado persistente de publicación, ese fallback puede ocultar corrupción y hacer que jobs existentes parezcan nuevos. El store tampoco muestra un lock interproceso alrededor del ciclo read-modify-write.
+- `IgScheduler.process_item()` llama al publisher externo antes de `record_success()`. Si el proceso cae después de que Meta acepta la publicación y antes de persistir el resultado, el siguiente ciclo puede no tener `publication_id` local y volver a intentar. No existe un estado `publishing` persistido con recuperación/reconciliación demostrada.
+- `publish_meta_import_slots()` omite slots que ya aparecen en Publication Log y registra el resultado después de la llamada a Meta. La idempotencia observada depende de ese log; no se encontró en el flujo inspeccionado una reserva durable previa al POST ni reconciliación de un resultado remoto cuya respuesta se pierda.
+- El estado persistente `PublishJob` está conectado al scheduler de Instagram; no hay evidencia de un store compartido que gobierne FB e IG por el mismo `slot_id`.
+
+Estos puntos son riesgos técnicos concretos para priorizar, no prueba de que ya hayan ocurrido publicaciones duplicadas o corrupción. No se modificó el store ni el flujo de publicación en esta revisión porque la solución requiere definir un contrato de idempotencia y recuperación para ambos publishers, identificar todos los writers y añadir pruebas de fallo/crash antes de alterar la ruta productiva.
+
+## 8. Clasificación de documentos de backlog antiguos
+
+- `docs/PENDIENTES_GROWTH_20261012.md` se declara expresamente snapshot histórico y no debe usarse como backlog vigente. Sus tareas no se reabren por aparecer en esa lista.
+- `docs/PENDIENTES_SOCIAL_2026-11-02.md` sí conserva fases sin reconciliar con implementación posterior; requiere una revisión por requisito y evidencia antes de actualizarse.
+- El handoff de Universe Metrics Writers contiene hallazgos históricos ya corregidos en esta rama y propuestas que requieren seguimiento. Debe reconciliarse con los commits/archivos actuales, no copiarse íntegro como lista de pendientes.

@@ -256,3 +256,12 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 - Graphify 0.9.138: diagnóstico 6,919 nodos, 18,034 raw edges, 0 unverified nodes, 0 missing/dangling endpoints, 0 non-object edges; 13 self-loops y 322 pares dirigidos colapsados. Se consultaron callers de publicación; `run_once` requiere desambiguación por dos definiciones.
 - Informe inicial: `reports/GROWTH_OS_BACKLOG_INVENTORY_2027-01-01.md`. Es diagnóstico preliminar, no auditoría exhaustiva ni permiso para alterar datos o decisiones.
 - Próximo paso: inventariar rutas por procedencia/unidad, revisar por separado las 12 eliminaciones y clasificar cambios mezclados antes de decidir qué puede cerrarse.
+
+
+### Profundización de riesgos Social — 2027-01-01
+
+- `PublishJobStore` usa escritura temporal y replace atómico, pero no lock interproceso en read-modify-write y ante JSON corrupto/formato inválido `_load()` devuelve estado vacío. Riesgo: pérdida/ocultamiento de estado y reintento de un job existente.
+- Instagram persiste `published` después de la llamada externa; un crash entre aceptación remota y escritura local puede dejar un job sin publication_id. Facebook `publish_meta_import_slots()` también registra después del POST y se apoya en Publication Log para saltar slots. No se encontró reserva durable previa al POST ni reconciliación de respuesta perdida.
+- `PublishJobStore` solo gobierna scheduler IG; no hay estado común FB/IG por slot. Se registra como unidad técnica prioritaria, sin patch todavía porque requiere contrato de idempotencia/recovery, inventario de writers y pruebas de crash para ambos publishers.
+- `docs/PENDIENTES_GROWTH_20261012.md` es snapshot histórico declarado, no backlog vigente. `docs/PENDIENTES_SOCIAL_2026-11-02.md` sí necesita reconciliación con implementación.
+- No se modificaron código, datos, timers ni publicaciones en esta profundización.
