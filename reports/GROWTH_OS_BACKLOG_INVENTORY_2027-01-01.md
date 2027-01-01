@@ -171,3 +171,5 @@ Graphify actualizado: **6,929 nodos, 18,069 raw edges**. Diagnose: 0 unverified 
 ### Suite completa después del endurecimiento del estado
 
 `python3 -m pytest -q`: **759 passed, 294 warnings, 47.76s**. Los warnings siguen siendo las deprecaciones SQLite de `core/growthos-core/growthos/storage/database.py`; no se modificó ese módulo.
+
+Suite completa después del claim previo: `python3 -m pytest -q` — **762 passed, 294 warnings, 59.13s**. Los warnings son las deprecaciones SQLite preexistentes en `core/growthos-core/growthos/storage/database.py`.

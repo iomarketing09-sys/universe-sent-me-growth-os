@@ -18,6 +18,8 @@ from modules.social.publish_state import (
     STATUS_DEAD,
     STATUS_PUBLISHED,
     STATUS_RETRY,
+    STATUS_PUBLISHING,
+    STATUS_UNCERTAIN,
     PublishJobStore,
     PublishStateCorruptionError,
     job_key,
@@ -211,21 +213,22 @@ def test_run_once_isolates_tenant_failures_and_applies_backoff(tmp_path, monkeyp
 
     first = scheduler.run_once()
     assert first["published"] == 1
-    assert first["failed"] == 1
+    assert first["uncertain"] == 1
     assert publishers["good"].calls == 1
     assert publishers["bad"].calls == 1
 
     second = scheduler.run_once()
     assert second["published"] == 0
     assert second["failed"] == 0
-    assert second["skipped_backoff"] == 1
+    assert second["total_pending"] == 0
+    assert second["skipped_backoff"] == 0
     assert publishers["bad"].calls == 1
 
     bad_state = json.loads(
         (bad / "data" / "social" / "publish_state.json").read_text(encoding="utf-8")
     )
     assert len(bad_state["jobs"]) == 1
-    assert next(iter(bad_state["jobs"].values()))["status"] == STATUS_RETRY
+    assert next(iter(bad_state["jobs"].values()))["status"] == STATUS_UNCERTAIN
 
 
 def test_corrupt_publish_state_fails_closed_without_overwriting(tmp_path):
@@ -285,3 +288,47 @@ def test_publish_state_concurrent_writes_preserve_all_jobs(tmp_path):
     assert {job["publication_id"] for job in payload["jobs"].values()} == {
         f"ig-{i}" for i in range(20)
     }
+
+
+def test_claim_allows_only_one_concurrent_publisher(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    store = PublishJobStore(tmp_path, "demo")
+    key = job_key("demo", Item())
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        claims = list(pool.map(lambda _: store.claim(key, Item()), range(24)))
+
+    granted = [claim for claim in claims if claim]
+    assert len(granted) == 1
+    assert store.get(key).status == STATUS_PUBLISHING
+    assert store.get(key).claim_token == granted[0]
+
+
+def test_expired_publish_claim_becomes_uncertain_not_retryable(tmp_path):
+    start = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+    store = PublishJobStore(
+        tmp_path, "demo", claim_lease_seconds=60, clock=lambda: start
+    )
+    key = job_key("demo", Item())
+    token = store.claim(key, Item(), now=start)
+    assert token
+
+    later = start + timedelta(seconds=61)
+    assert store.claim(key, Item(), now=later) is None
+    assert store.get(key).status == STATUS_UNCERTAIN
+    assert store.is_due(key, later) is False
+
+
+def test_late_worker_cannot_overwrite_expired_uncertain_claim(tmp_path):
+    start = datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc)
+    store = PublishJobStore(
+        tmp_path, "demo", claim_lease_seconds=60, clock=lambda: start
+    )
+    key = job_key("demo", Item())
+    token = store.claim(key, Item(), now=start)
+    store.claim(key, Item(), now=start + timedelta(seconds=61))
+
+    with pytest.raises(RuntimeError, match="Claim"):
+        store.record_success(key, Item(), "ig_late", claim_token=token)
+    assert store.get(key).status == STATUS_UNCERTAIN
+    assert store.get(key).publication_id is None

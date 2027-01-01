@@ -27,10 +27,30 @@ calendario del tenant.
 idempotente (`instagram|tenant|fecha|hora|asset`) y registra intentos, último
 error, próximo reintento y estado terminal.
 
-Los errores transitorios usan backoff exponencial: 15, 30, 60, 120 y 240
-minutos. Después de 5 intentos el job pasa a `dead` y se agrega a
-`tenants/<id>/data/social/dead_letter.jsonl`. Un error permanente de preflight
-queda en `blocked` y no se reintenta hasta liberarlo manualmente.
+Los errores que se pueden reintentar de forma segura usan backoff exponencial:
+15, 30, 60, 120 y 240 minutos. Después de 5 intentos el job pasa a `dead` y se
+agrega a `tenants/<id>/data/social/dead_letter.jsonl`. Un error permanente de
+preflight queda en `blocked` y no se reintenta hasta liberarlo manualmente.
+
+Antes de llamar al publisher externo, el scheduler reclama atómicamente el slot
+(`publishing`) bajo lock interproceso. Solo un worker puede obtener el claim.
+El claim tiene un lease de 60 minutos. Si el proceso desaparece y el lease vence,
+el job pasa a `uncertain`: Meta pudo haber aceptado la publicación antes de la
+caída. Los errores lanzados durante el flujo externo también quedan en
+`uncertain`, sin reintento automático. Esto prioriza evitar duplicados sobre
+reintentar a ciegas.
+
+`uncertain` requiere reconciliación humana/externa antes de decidir si se marca
+como publicado o se vuelve a poner en cola. No usar `--release-dead` ni
+`--release-blocked` para resolver estos casos: esos comandos no liberan
+`uncertain`. El estado se muestra con `python3 scripts/social_publish_state.py
+--tenant <tenant> --json`, incluyendo `uncertain_jobs`.
+
+**Límite actual:** el claim previo está conectado al scheduler de Instagram.
+Facebook todavía usa `publication_log*.csv` como guard posterior al POST y no
+comparte este estado. El claim evita dos workers concurrentes del scheduler IG,
+pero no demuestra idempotencia exactly-once frente a Meta ni resuelve por sí
+solo timeouts ambiguos.
 
 ```bash
 # Preflight local de todos los slots del tenant

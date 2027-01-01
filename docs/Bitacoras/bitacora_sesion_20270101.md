@@ -314,3 +314,14 @@ Sin backfill, reconciliación de hallazgos, reparación, sync, publicación, com
 ### Suite completa posterior al endurecimiento de publish_state — 2027-01-01
 
 - `python3 -m pytest -q`: **759 passed, 294 warnings, 47.76s**. Warnings SQLite existentes en `core/growthos-core/growthos/storage/database.py`; sin cambios a ese módulo.
+
+
+### Claim previo y cuarentena de publicación Instagram — 2027-01-01
+
+- Graphify consultado antes del cambio: `PublishJobStore`, callers/callees de `IgScheduler.process_item`, `publish_meta_import_slots` y `modules/cgo/capabilities/meta_publishing.py`. Se contrastó con `modules/social/README.md`, código y pruebas.
+- `PublishJobStore.claim()` implementado con lock interproceso, `publishing`, token de claim y lease 60 min. Un único worker puede reclamar el slot. Lease vencido pasa a `uncertain`; errores dentro del publisher también se ponen en cuarentena sin reintento automático. Éxito tardío exige claim token vigente.
+- CLI de estado expone `uncertain_jobs`; no se pueden liberar con los flags actuales de dead/blocked. README y backlog actualizados.
+- Pruebas: `tests/test_social_stabilization.py` **13 passed**; grupo Social **69 passed en 7.01s**; py_compile y diff-check focal limpio.
+- Límite: claim conectado solo a Instagram. Facebook no tiene claim pre-POST. No hay reconciliación remota automática; uncertain requiere revisión humana en Meta. No se ejecutaron publishers reales, timers ni API calls.
+
+Suite completa posterior al claim previo Instagram: **762 passed, 294 warnings, 59.13s**. Warnings SQLite preexistentes en `core/growthos-core/growthos/storage/database.py`; sin cambios a ese módulo.
