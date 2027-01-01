@@ -54,11 +54,12 @@ def publish_facebook_claimed(
     claim_token = store.claim(key, item)
     if claim_token is None:
         existing = store.get(key)
-        status = existing.status if existing else "claim_conflict"
+        state = existing.status if existing else "claim_conflict"
+        response_status = "skipped" if state in {"publishing", "published"} else state
         return MetaResponse(
             success=False,
-            status=status,
-            error=f"Slot Facebook no reservado; estado persistente: {status}.",
+            status=response_status,
+            error=f"Slot Facebook no reservado; estado persistente: {state}.",
         )
 
     try:
