@@ -402,20 +402,29 @@ def build_growth_memory_snapshot(
         operational["source_rows"].get(key, 0) > 0
         for key in ("publication_log", "publication_context_review", "metrics_snapshots", "experiment_log")
     )
+    published_count = operational["published_publications"]
+    publications_without_metrics = max(
+        0, published_count - operational["publications_with_captured_metrics"]
+    )
+    measurement_gap = bool(published_count and publications_without_metrics)
     if not present_sources and not operational_evidence_available:
         health_status = "unavailable"
         health_reason = "No hay fuentes históricas ni evidencia operativa disponible para este tenant."
-    elif missing_sources or context_gap:
+    elif context_gap or measurement_gap:
         health_status = "partial"
         details = []
-        if missing_sources:
-            details.append(f"faltan {len(missing_sources)} fuentes históricas")
         if context_gap:
             details.append(f"{context_gap} publicaciones tienen contexto incompleto")
-        health_reason = "Evidencia incompleta: " + "; ".join(details) + "."
+        if measurement_gap:
+            details.append(f"{publications_without_metrics} publicaciones no tienen métricas capturadas")
+        health_reason = "Evidencia operativa incompleta: " + "; ".join(details) + "."
     else:
         health_status = "ok"
-        health_reason = "Fuentes históricas requeridas disponibles y contexto operativo completo."
+        health_reason = (
+            "Evidencia operativa completa; las fuentes históricas legacy ausentes son opcionales para este tenant."
+            if missing_sources else
+            "Fuentes históricas disponibles y evidencia operativa completa."
+        )
 
     return {
         "tenant_id": tenant_id,
@@ -443,6 +452,9 @@ def build_growth_memory_snapshot(
             "context_gap_publications": context_gap,
             "reason": health_reason,
             "missing_sources": missing_sources,
+            "optional_missing_sources": missing_sources,
+            "required_sources_missing": [],
+            "publications_without_metrics": publications_without_metrics,
             "operational_evidence_available": operational_evidence_available,
         },
         "signals": {
@@ -461,6 +473,10 @@ def build_growth_memory_snapshot(
             "present_sources": present_sources,
             "missing_sources": missing_sources,
             "source_paths": sources,
+            "historical_sources_scope": "optional_legacy",
+            "historical_sources_note": (
+                "Estas fuentes describen históricos legacy disponibles por tenant; su ausencia no es por sí sola un fallo operativo."
+            ),
             "validated_history": {
                 "status": validated_history_status,
                 "path": str(validated_history_path),

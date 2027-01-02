@@ -662,3 +662,12 @@ La hipótesis más sólida es `object_unavailable`/ID no verificable, no falta g
 - La memoria de Flexi sigue `partial` por ausencia de cinco fuentes históricas de rendimiento. No se fabricaron datos históricos ni se convirtieron captions en observaciones de venta.
 - Graphify actualizado: **7,104 nodos, 18,646 raw edges**; 0 nodos no verificados, 0 edges no-object, 0 endpoints faltantes/colgantes; 13 self-loops y 337 pares dirigidos colapsados. Persisten 443 archivos no clasificados y 7 SQL sin extracción por falta de `tree_sitter_sql`.
 - Sin publicaciones, programaciones, consultas ni escrituras en Meta; sin cambios en calendarios, ledgers o snapshots; sin deploy.
+
+## Growth Memory — alcance de fuentes históricas y salud de medición (2027-01-02)
+
+- Se corrigió el health check para no exigir a tenants físicos los cinco archivos legacy propios del histórico de Universe. Esos archivos siguen visibles en provenance como `optional_missing_sources`; `required_sources_missing` queda vacío y la ausencia por sí sola ya no degrada el estado.
+- La salud ahora refleja brechas operativas verificables: publicaciones confirmadas sin métricas capturadas y contextos incompletos. La causa se muestra por separado de los históricos legacy ausentes.
+- Pruebas focales CGO/Growth Memory: **41 passed**. Suite completa: **814 passed, 294 warnings**.
+- Salud real al 2027-01-02: Universe `partial` por 215 contextos incompletos y 133 publicaciones sin métricas capturadas; Flexi `partial` por 59 publicaciones confirmadas sin métricas capturadas (cinco históricos legacy ausentes son opcionales); Mica's Art & Deco `partial` por 2 contextos incompletos y 26 publicaciones sin métricas capturadas (cinco históricos legacy opcionales).
+- Graphify actualizado: **7,106 nodos, 18,652 raw edges**; 0 nodos no verificados, 0 edges no-object, 0 endpoints faltantes/colgantes; 13 self-loops y 337 pares dirigidos colapsados. Persisten 443 archivos no clasificados y 7 SQL sin extracción por falta de `tree_sitter_sql`.
+- No se modificaron archivos de histórico, publicaciones, métricas ni calendarios. Sin consultas/escrituras en Meta y sin deploy.

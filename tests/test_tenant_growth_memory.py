@@ -349,3 +349,57 @@ def test_growth_memory_uses_asset_identity_for_physical_tenant_without_model_cat
     assert counts["publications_with_asset_identity"] == 1
     assert counts["publications_with_product_model_identity"] == 0
     assert counts["publications_with_complete_context"] == 1
+
+
+def test_growth_memory_does_not_require_universe_legacy_history_for_physical_tenant(tmp_path):
+    import json
+
+    tenant = tmp_path / "tenants" / "physical"
+    (tenant / "config.json").parent.mkdir(parents=True, exist_ok=True)
+    (tenant / "config.json").write_text(
+        json.dumps({"tenant_id": "physical", "tenant_type": "physical_cro"}),
+        encoding="utf-8",
+    )
+    _csv(tenant / "publication_log_week2.csv",
+         ["publication_id", "platform", "status", "asset_filename", "piece"], [
+             {"publication_id": "fb_901", "platform": "Facebook", "status": "published",
+              "asset_filename": "producto-901.jpg", "piece": "Modelo 901."},
+         ])
+    _csv(tenant / "metrics_snapshot_log.csv",
+         ["publication_id", "platform", "window", "status", "insights_available", "captured_at_utc"], [
+             {"publication_id": "fb_901", "platform": "Facebook", "window": "E24",
+              "status": "Captured", "insights_available": "True",
+              "captured_at_utc": "2027-01-01T10:00:00+00:00"},
+         ])
+
+    result = build_growth_memory_snapshot("physical", tmp_path)
+
+    assert result["health"]["status"] == "ok"
+    assert result["health"]["optional_missing_sources"]
+    assert result["health"]["required_sources_missing"] == []
+    assert result["health"]["publications_without_metrics"] == 0
+    assert "opcionales" in result["health"]["reason"]
+    assert result["provenance"]["historical_sources_scope"] == "optional_legacy"
+
+
+def test_growth_memory_reports_missing_measurement_separately_from_legacy_sources(tmp_path):
+    import json
+
+    tenant = tmp_path / "tenants" / "physical"
+    (tenant / "config.json").parent.mkdir(parents=True, exist_ok=True)
+    (tenant / "config.json").write_text(
+        json.dumps({"tenant_id": "physical", "tenant_type": "physical_cro"}),
+        encoding="utf-8",
+    )
+    _csv(tenant / "publication_log_week2.csv",
+         ["publication_id", "platform", "status", "asset_filename", "piece"], [
+             {"publication_id": "fb_902", "platform": "Facebook", "status": "published",
+              "asset_filename": "producto-902.jpg", "piece": "Modelo 902."},
+         ])
+
+    result = build_growth_memory_snapshot("physical", tmp_path)
+
+    assert result["health"]["status"] == "partial"
+    assert result["health"]["publications_without_metrics"] == 1
+    assert "1 publicaciones no tienen métricas capturadas" in result["health"]["reason"]
+    assert "fuentes históricas" not in result["health"]["reason"]
