@@ -211,3 +211,22 @@ El publisher Instagram soporta ImgBB y Catbox; el preflight bloquea Catbox para 
 - Instagram Reels: el calendario de formatos y publisher actual deben seguir verificándose contra endpoint y requisitos de vídeo; no se declara soporte completo por el nombre del formato ni por el soporte de vídeo de Facebook.
 - Instagram/Facebook Stories de vídeo: permanecen fuera del alcance validado.
 - No se ejecutaron pruebas contra Meta real; los tests usan mocks.
+
+## 20. Reemplazo de política Wix — borrador Cloudflare Pages preparado
+
+Se confirmó que la URL histórica era `https://iomarketin.wixstudio.com/universesentme/privacypolicyusm`. La página respondió HTTP 200. El contenido identifica la aplicación `Universe Publicaciones`, Meta App ID `26134666266196379`, actualización julio de 2026, contacto `galinddo@gmail.com` y referencia a Wix como proveedor actual/futuro. No se encontró referencia histórica a esta URL dentro del repositorio.
+
+Se creó `tenants/universe/legal-site/` como borrador estático independiente y sin dependencias para Cloudflare Pages:
+- `index.html`
+- `privacy-policy.html`
+- `terms.html`
+- `data-deletion.html`
+- `_redirects` conserva `/privacypolicyusm` como alias estable.
+- `_headers` incluye headers básicos de seguridad.
+- `README.md` y `REVIEW_NOTES.md` documentan despliegue y validaciones pendientes.
+
+La política incorpora Meta, TikTok y Google/YouTube, así como categorías de datos observadas en las integraciones. La redacción está marcada como borrador sujeto a verificación técnica y revisión legal. No afirma que Cloudflare/R2 ya esté desplegado ni que Wix haya sido retirado.
+
+Cloudflare: la cuenta accesible desde `.env` muestra proyectos Pages `micas-christmas-atelier`, `graent-site`, `firma-bordados-staging`; no aparece proyecto ni zona de Universe Sent Me. El listado de Workers muestra `flexi-whatsapp-webhook` y `growth-os-external-monitor`. La consulta R2 respondió 403 por falta de permiso. No se creó proyecto, bucket, dominio ni deployment.
+
+Validación inicial: cuatro HTML parsean correctamente; rutas y redirect preparados. Falta revisar alcance de permisos, retención, almacenamiento real, datos de contacto/jurisdicción y requisitos de borrado de cada plataforma. No se cambió la URL de ninguna app ni se modificó Wix.

@@ -351,3 +351,10 @@ Cierre de Facebook: helper aislado en `modules/social/facebook_claim.py`; suite 
 - Suite completa: **767 passed, 294 warnings, 33.21s**. Graphify actualizado: **6,953 nodos, 18,193 raw edges**; diagnose 0 unverified, 0 non-object, 0 missing/dangling; 13 self-loops, 327 directed same-endpoint collapsed.
 - Auditoría de fases: Stories imagen y Carousel IG tienen ruta/test; Facebook álbum cubre el equivalente de carrusel. No se certificó Reels IG ni Stories video. ImgBB/Catbox están implementados, Catbox bloqueado por preflight; no existe adaptador R2/S3.
 - El watchdog Operations no integra todavía estados dead/blocked/uncertain de Social. No se modificó `ops/services.yaml` ni se habilitaron alertas Telegram porque su activación puede producir notificaciones externas.
+
+### Migración de política Wix a borrador estático — 2027-01-01
+
+- Wix URL recuperada del usuario y consultada directamente; HTTP 200. Página: `Universe Publicaciones`, Meta App ID `26134666266196379`, fecha julio 2026, contacto existente. Incluye sección Meta y menciona Wix como proveedor.
+- La cuenta Cloudflare accesible desde el `.env` principal no lista proyecto Pages ni zona de Universe Sent Me. Pages listadas: `micas-christmas-atelier`, `graent-site`, `firma-bordados-staging`; Workers: `flexi-whatsapp-webhook`, `growth-os-external-monitor`. R2 devuelve HTTP 403 por permisos insuficientes. No se revelaron secretos.
+- Creado `tenants/universe/legal-site/` con landing, política, términos, instrucciones de borrado, redirects para conservar `/privacypolicyusm`, headers y notas de revisión. Borrador en inglés, actualizado al 1-ene-2027, añade TikTok y YouTube/Google a la política existente.
+- Cuatro HTML parsean correctamente. No deployment, DNS, bucket, proyecto Pages ni cambios en Wix o consolas de desarrollador. Se requiere revisión legal/técnica antes de publicar.
