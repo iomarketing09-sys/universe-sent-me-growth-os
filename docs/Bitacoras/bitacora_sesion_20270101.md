@@ -632,3 +632,11 @@ La hipótesis más sólida es `object_unavailable`/ID no verificable, no falta g
 - Graphify actualizado tras el cambio: **7,090 nodos, 18,607 raw edges**. Diagnose: 0 unverified nodes, 0 non-object edges, 0 missing/dangling endpoints; 13 self-loops y 337 pares dirigidos colapsados. Se mantienen 443 archivos no clasificados y 7 SQL sin extracción por falta de `tree_sitter_sql`.
 - La memoria de Flexi continúa `partial`: cinco fuentes históricas específicas no existen y el modelo actual de contexto todavía mide identidad con campos de personaje/meme, no con identidad de producto. No se inventó una equivalencia ni se marcó como completo; queda como siguiente parte del mismo trabajo de memoria multi-tenant, con evidencia de catálogo/asset manifest por validar.
 - No se modificaron datos operativos, snapshots, publicación, calendario ni Meta. Sin deploy.
+
+### Corrección de calidad de snapshots en Growth Memory — 2027-01-02
+
+- La revisión de Flexi encontró cuatro filas `status=Captured` con `insights_available=False`, error de permisos de Instagram y todos los contadores en cero. No representan una captura de métricas utilizable; no deben inflar la cobertura.
+- Growth Memory ahora conserva como capturadas las filas `Captured` con insights disponibles o con algún contador observado positivo. Si `insights_available=False` y todos los contadores están vacíos/cero, clasifica la ventana como `no_data`. Los registros fuente no se reescriben.
+- Prueba de regresión incluida en el test del layout legacy. Suite completa posterior: **808 passed, 294 warnings**.
+- Recuento corregido con datos reales: Flexi 309 filas → **114 ventanas capturadas y 195 No_Data** (antes 118/191); Universe 1,098 filas → **925 capturadas, 26 No_Data/Failed y 12 Pending**. El ajuste no altera snapshots ni sus estados persistidos.
+- Graphify actualizado: **7,092 nodos, 18,610 raw edges**; diagnose sin nodos no verificados, edges no-object ni endpoints faltantes/colgantes; 13 self-loops y 337 pares dirigidos colapsados.

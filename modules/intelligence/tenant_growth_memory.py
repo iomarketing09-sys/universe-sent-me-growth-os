@@ -27,6 +27,30 @@ def _first_existing_path(*paths: Path) -> Path:
     return next((path for path in paths if path.is_file()), paths[0])
 
 
+_METRIC_VALUE_FIELDS = (
+    "reactions", "comments", "shares", "reach", "impressions", "views",
+    "saved", "total_interactions", "engaged_users", "clicks", "video_views",
+    "video_watch_time", "video_views_organic", "video_view_time",
+    "video_complete_views", "page_impressions", "page_reach",
+    "page_engaged_users",
+)
+
+
+def _snapshot_state(row: dict[str, str]) -> str:
+    """Do not count an explicit no-insights/zero row as a successful capture."""
+    status = str(row.get("status") or "").strip().lower()
+    insights_available = str(row.get("insights_available") or "").strip().lower()
+    if status == "captured" and insights_available in {"false", "0", "no"}:
+        for field in _METRIC_VALUE_FIELDS:
+            try:
+                if float(row.get(field) or 0) > 0:
+                    return "captured"
+            except (TypeError, ValueError):
+                continue
+        return "no_data"
+    return status
+
+
 def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
     """Join current operational records by exact publication ID; never infer links."""
     def publication_identity_key(publication_id: str, platform: str = "") -> str:
@@ -168,9 +192,7 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
         observed_at = str(row.get("captured_at_utc") or row.get("created_at") or "")
         current = latest_snapshot_by_pair.get(pair)
         if current is None or observed_at >= current[0]:
-            latest_snapshot_by_pair[pair] = (
-                observed_at, str(row.get("status") or "").strip().lower()
-            )
+            latest_snapshot_by_pair[pair] = (observed_at, _snapshot_state(row))
     captured_pairs = {pair for pair, (_, status) in latest_snapshot_by_pair.items() if status == "captured"}
     pending_pairs = {pair for pair, (_, status) in latest_snapshot_by_pair.items() if status in {"pending", ""}}
     failed_pairs = {pair for pair, (_, status) in latest_snapshot_by_pair.items() if status in {"failed", "no_data", "skipped"}}

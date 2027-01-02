@@ -229,19 +229,25 @@ def test_growth_memory_reads_legacy_root_metrics_snapshot_log(tmp_path):
              {"publication_id": "fb_502", "platform": "Facebook", "status": "published"},
          ])
     _csv(tenant / "metrics_snapshot_log.csv",
-         ["publication_id", "platform", "window", "status", "captured_at_utc"], [
+         ["publication_id", "platform", "window", "status", "insights_available", "captured_at_utc"], [
              {"publication_id": "fb_501", "platform": "Facebook", "window": "E24",
-              "status": "Captured", "captured_at_utc": "2027-01-01T10:00:00+00:00"},
+              "status": "Captured", "insights_available": "True",
+              "captured_at_utc": "2027-01-01T10:00:00+00:00"},
              {"publication_id": "fb_501", "platform": "Facebook", "window": "E72",
-              "status": "No_Data", "captured_at_utc": "2027-01-02T10:00:00+00:00"},
+              "status": "No_Data", "insights_available": "False",
+              "captured_at_utc": "2027-01-02T10:00:00+00:00"},
              {"publication_id": "fb_502", "platform": "Facebook", "window": "E24",
-              "status": "Captured", "captured_at_utc": "2027-01-01T11:00:00+00:00"},
+              "status": "Captured", "insights_available": "True",
+              "captured_at_utc": "2027-01-01T11:00:00+00:00"},
+             {"publication_id": "fb_502", "platform": "Facebook", "window": "E72",
+              "status": "Captured", "insights_available": "False",
+              "captured_at_utc": "2027-01-02T11:00:00+00:00"},
          ])
 
     result = build_growth_memory_snapshot("physical", tmp_path)
     counts = result["counts"]
 
-    assert counts["source_rows"]["metrics_snapshots"] == 3
+    assert counts["source_rows"]["metrics_snapshots"] == 4
     assert counts["captured_metric_windows"] == 2
-    assert counts["failed_or_no_data_metric_windows"] == 1
+    assert counts["failed_or_no_data_metric_windows"] == 2
     assert counts["publications_with_captured_metrics"] == 2
