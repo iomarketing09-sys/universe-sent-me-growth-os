@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 
 import pytest
@@ -13,6 +14,9 @@ from modules.cgo.tracks import (
     PHYSICAL_CRO,
     UNKNOWN,
     capability_allowed,
+    load_config,
+    tenant_config_path,
+    tenant_ids,
     tenant_track,
 )
 from tests.tenant_factory import make_tenant
@@ -22,6 +26,19 @@ def ctx(**kwargs):
     return CgoOrchestrator(**kwargs)
 
 
+def _expire_schedule(path):
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = reader.fieldnames
+        rows = list(reader)
+    for row in rows:
+        row["Date (YYYY-MM-DD)"] = "2020-01-01"
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 # --------------------------------------------------------------------- tracks
 def test_tracks_por_tenant(tmp_path):
     make_tenant(tmp_path, "digital", track="native_digital")
@@ -29,6 +46,21 @@ def test_tracks_por_tenant(tmp_path):
     assert tenant_track("digital", tmp_path) == NATIVE_DIGITAL
     assert tenant_track("tienda", tmp_path) == PHYSICAL_CRO
     assert tenant_track("no-existe", tmp_path) == UNKNOWN
+
+
+def test_config_en_data_es_compatible_con_cgo(tmp_path):
+    tenant = tmp_path / "tenants" / "universe" / "data"
+    tenant.mkdir(parents=True)
+    (tenant / "config.json").write_text(
+        json.dumps({"tenant_id": "universe", "client_name": "Universe Sent Me", "tenant_type": "native_digital"}),
+        encoding="utf-8",
+    )
+
+    assert tenant_config_path("universe", tmp_path) == tenant / "config.json"
+    assert load_config("universe", tmp_path)["tenant_id"] == "universe"
+    assert tenant_track("universe", tmp_path) == NATIVE_DIGITAL
+    assert tenant_ids(tmp_path) == ["universe"]
+    assert CgoOrchestrator(base_path=str(tmp_path)).ctx.tenant_ids() == ["universe"]
 
 
 def test_capacidades_por_track():
@@ -52,6 +84,19 @@ def test_daily_pipeline_ok(tmp_path):
     assert result.data["ads"]["campaigns"] == 1
 
 
+def test_daily_pipeline_advierte_calendario_sin_slots_futuros(tmp_path):
+    tenant = make_tenant(tmp_path, "digital", track="native_digital")
+    _expire_schedule(tenant / "meta_import.csv")
+
+    result = ctx(base_path=str(tmp_path)).run_one("daily_pipeline", "digital")
+
+    schedule = next(item for item in result.actions if item["kind"] == "schedule")
+    assert result.status == "PARTIAL"
+    assert schedule["status"] == "warn"
+    assert result.data["future_schedule_rows"] == 0
+    assert any("nuevos slots" in item for item in result.next_actions)
+
+
 def test_daily_pipeline_sin_calendario_es_partial(tmp_path):
     make_tenant(tmp_path, "digital", track="native_digital", with_schedule=False)
     result = ctx(base_path=str(tmp_path)).run_one("daily_pipeline", "digital")
@@ -72,6 +117,18 @@ def test_weekly_calendar_native_cuenta_slots(tmp_path):
     result = ctx(base_path=str(tmp_path)).run_one("weekly_calendar", "digital")
     assert result.status == "OK", result.to_dict()
     assert result.data["counts"] == {"photo": 2, "text": 1}
+
+
+def test_weekly_calendar_advierte_si_todos_los_slots_expiraron(tmp_path):
+    tenant = make_tenant(tmp_path, "digital", track="native_digital")
+    _expire_schedule(tenant / "meta_import.csv")
+
+    result = ctx(base_path=str(tmp_path)).run_one("weekly_calendar", "digital")
+
+    assert result.status == "PARTIAL"
+    assert result.data["slots"] == []
+    assert any(item["kind"] == "schedule" and item["status"] == "warn" for item in result.actions)
+    assert result.next_actions
 
 
 # ------------------------------------------------------------ meta publishing
@@ -131,6 +188,7 @@ def test_publish_facebook_carga_env_del_tenant(tmp_path, monkeypatch):
     import modules.social as social
 
     tenant = make_tenant(tmp_path, "tienda", track="physical_cro")
+    (tenant / "meta_import.csv").unlink()
     (tenant / "dryrun_output.json").write_text(
         json.dumps({"tenant_id": "tienda", "schedule": []}),
         encoding="utf-8",
@@ -156,6 +214,40 @@ def test_publish_facebook_carga_env_del_tenant(tmp_path, monkeypatch):
     assert captured["environment"]["META_ACCESS_TOKEN"] == "token-de-prueba"
 
 
+def test_publish_facebook_prefiere_meta_import(tmp_path, monkeypatch):
+    import modules.cgo.capabilities.meta_publishing as publishing
+    import modules.social as social
+
+    tenant = make_tenant(tmp_path, "tienda", track="physical_cro")
+    (tenant / "dryrun_output.json").write_text(
+        json.dumps({"tenant_id": "tienda", "schedule": []}),
+        encoding="utf-8",
+    )
+    (tenant / ".env").write_text(
+        "FB_PAGE_ID=123\nMETA_ACCESS_TOKEN=token-de-prueba\n",
+        encoding="utf-8",
+    )
+
+    captured = {}
+
+    def fake_import(**kwargs):
+        captured.update(kwargs)
+        return []
+
+    def fail_dryrun(**kwargs):
+        raise AssertionError("no debe usarse dryrun_output.json si hay meta_import.csv")
+
+    monkeypatch.setattr(social, "publish_meta_import_slots", fake_import)
+    monkeypatch.setattr(social, "publish_schedule_from_dryrun", fail_dryrun)
+
+    context = ctx(base_path=str(tmp_path), dry_run=False, publish=True).ctx
+    result = publishing._publish_facebook(context, "tienda")
+
+    assert result["source"] == "meta_import"
+    assert captured["since"] is None and captured["until"] is None
+    assert captured["environment"]["FB_PAGE_ID"] == "123"
+
+
 # ---------------------------------------------------------------- canon sync
 def test_canon_sync_no_configurado(tmp_path):
     make_tenant(tmp_path, "digital", track="native_digital")
@@ -164,15 +256,15 @@ def test_canon_sync_no_configurado(tmp_path):
     assert result.next_actions
 
 
-def test_canon_sync_detecta_directorio(tmp_path):
+def test_canon_sync_directorio_legacy_no_sustituye_tkp(tmp_path):
     root = make_tenant(tmp_path, "digital", track="native_digital")
     canon = root / "canon"
     canon.mkdir()
     (canon / "governance.md").write_text("# canon", encoding="utf-8")
 
     result = ctx(base_path=str(tmp_path)).run_one("canon_sync", "digital")
-    assert result.status == "OK", result.to_dict()
-    assert result.data["canon_path"].endswith("canon")
+    assert result.status == "NOT_CONFIGURED"
+    assert any(gate.name == "knowledge_profile" for gate in result.gates)
 
 
 # -------------------------------------------------------------- onboarding
@@ -231,3 +323,126 @@ def test_cli_json(capsys):
     payload = json.loads(capsys.readouterr().out)
     assert code == 0
     assert payload[0]["capability"] == "verify_setup"
+
+
+
+def _write_tkp_for_canon_sync(tmp_path, tenant_root, commit="abc123"):
+    schema_dir = tmp_path / "schemas"
+    schema_dir.mkdir(exist_ok=True)
+    schema_source = __import__("pathlib").Path(__file__).resolve().parents[1] / "schemas" / "tenant_knowledge_profile.schema.json"
+    (schema_dir / "tenant_knowledge_profile.schema.json").write_text(
+        schema_source.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    knowledge = tenant_root / "data" / "knowledge"
+    knowledge.mkdir(parents=True, exist_ok=True)
+    profile = {
+        "schema_version": "1.0.0",
+        "tenant_id": "digital",
+        "generated_at": "2026-12-29T12:00:00+00:00",
+        "profile_status": "VERIFIED",
+        "sources": [],
+        "domains": {},
+        "projections": [],
+        "confidence": {"confirmed": [], "inferred": [], "unknown": []},
+        "permissions": {"automatic": [], "approval_required": [], "prohibited": []},
+        "conflicts": [],
+        "source_snapshot": {
+            "repository": "iomarketing09-sys/universe-sent-me-1",
+            "ref": "main",
+            "commit_sha": commit,
+            "tree_sha": "tree123",
+            "document_count": 1,
+        },
+    }
+    (knowledge / "tenant_knowledge_profile.json").write_text(
+        json.dumps(profile), encoding="utf-8"
+    )
+    return knowledge / "tenant_knowledge_profile.json"
+
+
+def test_canon_sync_tkp_vigente_sin_descargar_documentos(tmp_path, monkeypatch):
+    import modules.cgo.capabilities.canon_sync as canon_sync
+
+    tenant = make_tenant(tmp_path, "digital", track="native_digital")
+    _write_tkp_for_canon_sync(tmp_path, tenant, commit="abc123")
+    monkeypatch.setattr(canon_sync, "_gh_api", lambda endpoint: {"sha": "abc123"})
+    result = ctx(base_path=str(tmp_path)).run_one("canon_sync", "digital")
+
+    assert result.status == "OK", result.to_dict()
+    assert result.data["freshness"] == "CURRENT"
+    assert result.data["document_count"] == 1
+    assert result.data["manifest_commit"] == result.data["head_commit"]
+
+
+def test_canon_sync_tkp_desfasado_no_refresca_automaticamente(tmp_path, monkeypatch):
+    import modules.cgo.capabilities.canon_sync as canon_sync
+
+    tenant = make_tenant(tmp_path, "digital", track="native_digital")
+    profile_path = _write_tkp_for_canon_sync(tmp_path, tenant, commit="old123")
+    original = profile_path.read_text(encoding="utf-8")
+    monkeypatch.setattr(canon_sync, "_gh_api", lambda endpoint: {"sha": "new456"})
+    result = ctx(base_path=str(tmp_path)).run_one("canon_sync", "digital")
+
+    assert result.status == "PARTIAL", result.to_dict()
+    assert result.data["freshness"] == "STALE"
+    assert result.data["head_commit"] == "new456"
+    assert "refresco explícito" in " ".join(result.next_actions)
+    assert profile_path.read_text(encoding="utf-8") == original
+
+
+def test_canon_sync_tkp_invalido_bloquea(tmp_path):
+    tenant = make_tenant(tmp_path, "digital", track="native_digital")
+    profile_path = _write_tkp_for_canon_sync(tmp_path, tenant, commit="abc123")
+    profile_path.write_text("{invalid", encoding="utf-8")
+
+    result = ctx(base_path=str(tmp_path)).run_one("canon_sync", "digital")
+    assert result.status == "BLOCKED"
+    assert any(gate.name == "knowledge_profile" and gate.state == "FAIL" for gate in result.gates)
+
+
+def test_canon_sync_github_no_disponible_conserva_tkp(tmp_path, monkeypatch):
+    import modules.cgo.capabilities.canon_sync as canon_sync
+
+    tenant = make_tenant(tmp_path, "digital", track="native_digital")
+    profile_path = _write_tkp_for_canon_sync(tmp_path, tenant, commit="abc123")
+    original = profile_path.read_text(encoding="utf-8")
+
+    def unavailable(endpoint):
+        raise canon_sync.CanonAdapterError("network unavailable")
+
+    monkeypatch.setattr(canon_sync, "_gh_api", unavailable)
+    result = ctx(base_path=str(tmp_path)).run_one("canon_sync", "digital")
+
+    assert result.status == "PARTIAL"
+    assert result.data["freshness"] == "UNKNOWN"
+    assert profile_path.read_text(encoding="utf-8") == original
+
+
+def test_daily_pipeline_separa_publicadas_de_programadas_vencidas(tmp_path):
+    tenant = make_tenant(tmp_path, "digital", track="native_digital")
+    rows = [
+        {"date": "2026-12-01", "time": "10:00", "platform": "Facebook",
+         "status": "published", "publication_id": "page_601", "asset_filename": "a.jpg"},
+        {"date": "2026-12-02", "time": "10:00", "platform": "Facebook",
+         "status": "scheduled", "publication_id": "page_602", "asset_filename": "b.jpg"},
+        {"date": "2026-12-03", "time": "10:00", "platform": "Facebook",
+         "status": "scheduled", "publication_id": "page_603", "asset_filename": "c.jpg"},
+        {"date": "2026-12-04", "time": "10:00", "platform": "Facebook",
+         "status": "unverified", "publication_id": "page_604", "asset_filename": "d.jpg"},
+    ]
+    with (tenant / "publication_log_week2.csv").open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    result = ctx(base_path=str(tmp_path)).run_one("daily_pipeline", "digital")
+    publication_action = next(item for item in result.actions if item["kind"] == "publication_log")
+
+    assert result.data["published_rows"] == 1
+    assert result.data["scheduled_rows"] == 2
+    assert result.data["overdue_scheduled_rows"] == 2
+    assert result.data["unverified_rows"] == 1
+    assert result.data["publication_status_counts"]["published"] == 1
+    assert publication_action["status"] == "warn"
+    assert "1 publicadas; 2 programadas (2 vencidas); 1 sin verificar" in publication_action["detail"]
+    assert any("Conciliar 2 publicaciones programadas" in item for item in result.next_actions)

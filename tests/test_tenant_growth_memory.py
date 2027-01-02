@@ -251,3 +251,34 @@ def test_growth_memory_reads_legacy_root_metrics_snapshot_log(tmp_path):
     assert counts["captured_metric_windows"] == 2
     assert counts["failed_or_no_data_metric_windows"] == 2
     assert counts["publications_with_captured_metrics"] == 2
+
+
+def test_growth_memory_keeps_scheduled_posts_out_of_published_metrics(tmp_path):
+    import json
+
+    tenant = tmp_path / "tenants" / "demo"
+    _csv(tenant / "publication_log_week2.csv",
+         ["publication_id", "platform", "status", "asset_filename"], [
+             {"publication_id": "page_601", "platform": "Facebook", "status": "published", "asset_filename": "a.jpg"},
+             {"publication_id": "page_602", "platform": "Facebook", "status": "scheduled", "asset_filename": "b.jpg"},
+         ])
+    (tenant / "publication_contexts.json").write_text(json.dumps({
+        "page_601": {"publication_id": "page_601", "asset_ref": "a.jpg", "character": "Kael", "meme_text": "A"},
+        "page_602": {"publication_id": "page_602", "asset_ref": "b.jpg", "character": "Maeve", "meme_text": "B"},
+    }), encoding="utf-8")
+    _csv(tenant / "metrics_snapshot_log.csv",
+         ["publication_id", "platform", "window", "status", "insights_available", "captured_at_utc"], [
+             {"publication_id": "page_601", "platform": "Facebook", "window": "E24", "status": "Captured", "insights_available": "True", "captured_at_utc": "2027-01-01T10:00:00+00:00"},
+             {"publication_id": "page_602", "platform": "Facebook", "window": "E24", "status": "Captured", "insights_available": "True", "captured_at_utc": "2027-01-01T11:00:00+00:00"},
+         ])
+
+    result = build_growth_memory_snapshot("demo", tmp_path)
+    counts = result["counts"]
+
+    assert counts["published_publications"] == 1
+    assert counts["scheduled_publications"] == 1
+    assert counts["scheduled_publications_with_context"] == 1
+    assert counts["scheduled_context_coverage_pct"] == 100.0
+    assert counts["publications_with_complete_context"] == 1
+    assert counts["captured_metric_windows"] == 1
+    assert counts["publications_with_captured_metrics"] == 1

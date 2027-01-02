@@ -640,3 +640,14 @@ La hipótesis más sólida es `object_unavailable`/ID no verificable, no falta g
 - Prueba de regresión incluida en el test del layout legacy. Suite completa posterior: **808 passed, 294 warnings**.
 - Recuento corregido con datos reales: Flexi 309 filas → **114 ventanas capturadas y 195 No_Data** (antes 118/191); Universe 1,098 filas → **925 capturadas, 26 No_Data/Failed y 12 Pending**. El ajuste no altera snapshots ni sus estados persistidos.
 - Graphify actualizado: **7,092 nodos, 18,610 raw edges**; diagnose sin nodos no verificados, edges no-object ni endpoints faltantes/colgantes; 13 self-loops y 337 pares dirigidos colapsados.
+
+## CGO + Growth Memory — separación de publicaciones confirmadas y programadas (2027-01-02)
+
+- El dry-run multi-tenant detectó que `daily_pipeline` contaba todas las filas del Publication Log como "publicadas" y que Growth Memory mezclaba `scheduled` con `published`. Esto inflaba la historia de rendimiento y asociaba snapshots a posts todavía no confirmados como públicos.
+- Se corrigió el contrato: Growth Memory separa `published_publications` y `scheduled_publications`, reporta cuántas programadas tienen contexto y solo asocia snapshots/observaciones de rendimiento a publicaciones `published`. Si el mismo ID aparece en ambos estados, prevalece el estado confirmado.
+- `daily_pipeline` ahora resume los estados reales del ledger y calcula slots `scheduled` con fecha pasada. Los vencidos y `unverified` generan advertencia y una acción de conciliación; no se cambian estados ni se reintentan automáticamente.
+- Pruebas de regresión en CGO y Growth Memory: **37 passed**. Suite completa posterior: **810 passed, 294 warnings** (deprecaciones SQLite preexistentes).
+- Verificación read-only con ledgers reales (2027-01-02): Universe **466 publicadas, 0 programadas, 2 unverified**; Flexi **59 publicadas, 44 programadas y las 44 vencidas**; Mica's Art & Deco **27 publicadas, 10 programadas y las 10 vencidas**. Esas 54 filas vencidas quedan como programadas hasta conciliación externa; no se promovieron a publicadas.
+- Growth Memory ya no atribuye a publicaciones confirmadas los snapshots de slots programados. Flexi queda con 59 publicaciones confirmadas, 44 programadas y 177 ventanas métricas sin datos en las publicaciones confirmadas; la evidencia de las programadas permanece separada.
+- Graphify actualizado tras los cambios: **7,097 nodos, 18,623 raw edges**. Diagnose: 0 nodos no verificados, 0 edges no-object, 0 endpoints faltantes/colgantes, 13 self-loops y 337 pares dirigidos colapsados. Persisten 443 archivos no clasificados y 7 SQL sin extracción por falta de `tree_sitter_sql`.
+- No se consultó ni modificó Meta, no se publicaron/programaron posts, no se reescribieron Publication Logs ni snapshots y no hubo deploy.

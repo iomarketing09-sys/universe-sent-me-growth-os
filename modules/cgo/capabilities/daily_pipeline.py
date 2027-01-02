@@ -5,6 +5,7 @@ from __future__ import annotations
 from modules.cgo.capabilities._common import (
     ads_summary,
     count_csv_rows,
+    publication_log_summary,
     schedule_path,
     snapshot_age_days,
 )
@@ -68,8 +69,31 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
             next_actions.append("Revisar fechas y formato del calendario antes de programar.")
             future_rows = None
 
-    published = count_csv_rows(tenant_dir / "publication_log_week2.csv")
-    actions.append(action("publication_log", "ok", f"{published} filas publicadas."))
+    publication_counts, overdue_scheduled = publication_log_summary(
+        tenant_dir / "publication_log_week2.csv"
+    )
+    published = publication_counts.get("published", 0)
+    scheduled = publication_counts.get("scheduled", 0)
+    unverified = publication_counts.get("unverified", 0)
+    publication_state = "warn" if overdue_scheduled or unverified else "ok"
+    publication_detail = (
+        f"{published} publicadas; {scheduled} programadas"
+        f" ({overdue_scheduled} vencidas); "
+        f"{unverified} sin verificar; "
+        f"{publication_counts.get('skipped', 0)} omitidas; "
+        f"{publication_counts.get('cancelled', 0)} canceladas; "
+        f"{publication_counts.get('deleted', 0)} eliminadas."
+    )
+    actions.append(action("publication_log", publication_state, publication_detail))
+    if overdue_scheduled:
+        next_actions.append(
+            f"Conciliar {overdue_scheduled} publicaciones programadas con fecha vencida; "
+            "no marcarlas como publicadas sin confirmación externa."
+        )
+    if unverified:
+        next_actions.append(
+            f"Resolver {unverified} publicaciones unverified antes de reintentar sus slots."
+        )
 
     try:
         ads = ads_summary(ctx, tenant_id)
@@ -136,6 +160,10 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
                 f"{counts['format_performance_groups']} formatos. "
                 f"Operación actual: {counts.get('published_publications', 0)} publicaciones; "
                 f"{counts.get('publications_with_complete_context', 0)} contextos completos; "
+                f"identidad en {counts.get('publications_with_identity', 0)} publicaciones "
+                f"({counts.get('identity_coverage_pct', 0)}%); "
+                f"contexto editorial en {counts.get('publications_with_editorial_context', 0)} "
+                f"({counts.get('editorial_context_coverage_pct', 0)}%); "
                 f"{health.get('context_gap_publications', 0)} contextos incompletos; "
                 f"{counts.get('captured_metric_windows', 0)} ventanas métricas capturadas; "
                 f"{counts.get('experiment_observations_linked_to_hypotheses', 0)} observaciones vinculadas a hipótesis."
@@ -176,6 +204,10 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
             "schedule_rows": rows,
             "future_schedule_rows": future_rows,
             "published_rows": published,
+            "scheduled_rows": scheduled,
+            "overdue_scheduled_rows": overdue_scheduled,
+            "unverified_rows": unverified,
+            "publication_status_counts": publication_counts,
             "snapshot_age_days": age,
             "ads": ads_data,
             "monetization": monetization_data,

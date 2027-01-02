@@ -66,21 +66,29 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
 
     publication_rows = _read_rows(tenant_dir / "publication_log_week2.csv")
     published: dict[tuple[str, str], dict[str, str]] = {}
+    scheduled: dict[tuple[str, str], dict[str, str]] = {}
     publication_ids: set[str] = set()
     for row in publication_rows:
         publication_id = str(row.get("publication_id") or "").strip()
-        if not publication_id or str(row.get("status") or "").strip().lower() not in {"published", "scheduled"}:
+        status = str(row.get("status") or "").strip().lower()
+        if not publication_id or status not in {"published", "scheduled"}:
             continue
         platform = str(row.get("platform") or "").strip()
         identity = publication_identity_key(publication_id, platform)
-        publication_ids.update({publication_id, identity})
         key = (platform.lower(), identity)
-        current = published.get(key)
+        target = published if status == "published" else scheduled
+        current = target.get(key)
         if current is None or (
             not str(current.get("asset_filename") or "").strip()
             and str(row.get("asset_filename") or "").strip()
         ):
-            published[key] = row
+            target[key] = row
+        if status == "published":
+            publication_ids.update({publication_id, identity})
+
+    # A confirmed publication supersedes any stale scheduled alias for the same ID.
+    for key in published:
+        scheduled.pop(key, None)
 
     context_by_id: dict[str, dict[str, Any]] = {}
     context_path = tenant_dir / "publication_contexts.json"
@@ -125,6 +133,11 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
             if asset_ref:
                 asset_text_by_ref[asset_ref.casefold()] = meme_text
 
+    scheduled_context_count = sum(
+        bool(context_by_id.get(str(row.get("publication_id") or "").strip())
+             or context_by_id.get(identity))
+        for (_, identity), row in scheduled.items()
+    )
     complete_context = partial_context = missing_context = 0
     exact_asset_text_recoveries = 0
     identity_complete = editorial_context_available = 0
@@ -209,6 +222,11 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
 
     return {
         "published_publications": len(published),
+        "scheduled_publications": len(scheduled),
+        "scheduled_publications_with_context": scheduled_context_count,
+        "scheduled_context_coverage_pct": round(
+            scheduled_context_count / len(scheduled) * 100, 2
+        ) if scheduled else None,
         "publications_with_complete_context": complete_context,
         "publications_with_partial_context": partial_context,
         "publications_missing_context": missing_context,
