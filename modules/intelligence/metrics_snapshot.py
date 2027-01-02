@@ -868,13 +868,14 @@ def ensure_snapshots_for_publications(
     now: Optional[datetime] = None,
     max_lateness_hours: float = 2.0,
 ) -> List[MetricsSnapshot]:
-    """Crea E0/E24/E72 pendientes para publicaciones ya registradas.
+    """Crea E0/E24/E72 pendientes únicamente para publicaciones confirmadas.
 
-    Es idempotente: no duplica ventanas que ya existan para el mismo
-    ``publication_id``. Se puede llamar en cada ciclo de captura. Solo mira
-    publicaciones recientes para no llenar la cola con históricos. Si una
-    ventana ya venció hace más de ``max_lateness_hours``, se omite: capturarla
-    después produciría un dato actual etiquetado falsamente como E0/E24/E72.
+    Una fila ``scheduled`` no demuestra que Meta haya publicado el objeto.
+    Esperar a ``published`` evita capturar IDs de reservas/slots que luego
+    pueden cambiar o no llegar a publicarse. Es idempotente por identidad de
+    publicación y ventana. Solo mira publicaciones recientes; si una ventana
+    venció hace más de ``max_lateness_hours``, se omite para no etiquetar una
+    lectura tardía como E0/E24/E72.
     """
     if now is None:
         now = datetime.now(timezone.utc)
@@ -882,7 +883,7 @@ def ensure_snapshots_for_publications(
     created: List[MetricsSnapshot] = []
 
     for row in load_publication_log(tenant_id):
-        if (row.get('status') or '').strip().lower() not in {'published', 'scheduled'}:
+        if (row.get('status') or '').strip().lower() != 'published':
             continue
         pub_id = (row.get('publication_id') or '').strip()
         if not _is_real_meta_id(pub_id):
