@@ -34,14 +34,39 @@ def _publish_instagram(ctx: CgoContext, tenant_id: str) -> dict:
 
 
 def _publish_facebook(ctx: CgoContext, tenant_id: str) -> dict:
-    from modules.social import publish_schedule_from_dryrun
+    from modules.social import publish_meta_import_slots, publish_schedule_from_dryrun
 
-    dryrun = ctx.tenant_path(tenant_id) / "dryrun_output.json"
+    tenant_root = ctx.tenant_path(tenant_id)
+    meta_import = schedule_path(tenant_root)
+    if meta_import is not None:
+        responses = publish_meta_import_slots(
+            meta_import_path=meta_import,
+            tenant_root=tenant_root,
+            since=ctx.since,
+            until=ctx.until,
+            dry_run=ctx.dry_run,
+            environment=_meta_environment(ctx, tenant_id),
+        )
+        return {
+            "source": "meta_import",
+            "total": len(responses),
+            "ok": sum(1 for item in responses if item.success),
+            "failed": sum(1 for item in responses if not item.success),
+            "skipped": sum(1 for item in responses if item.status == "skipped"),
+            **(
+                {"publication_log_updated": True}
+                if any(item.success and item.status != "skipped" for item in responses)
+                else {}
+            ),
+            "ids": [item.post_id for item in responses if item.post_id],
+        }
+
+    dryrun = tenant_root / "dryrun_output.json"
     if not dryrun.is_file():
         return {"error": "Sin tenants/<id>/dryrun_output.json para Facebook."}
     responses = publish_schedule_from_dryrun(
         dryrun_path=dryrun,
-        tenant_root=ctx.tenant_path(tenant_id),
+        tenant_root=tenant_root,
         dry_run=False,
         environment=_meta_environment(ctx, tenant_id),
     )
@@ -49,6 +74,7 @@ def _publish_facebook(ctx: CgoContext, tenant_id: str) -> dict:
         "total": len(responses),
         "ok": sum(1 for item in responses if item.success),
         "failed": sum(1 for item in responses if not item.success),
+        **({"publication_log_updated": True} if any(item.success for item in responses) else {}),
     }
 
 
@@ -93,10 +119,12 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
 
     artifacts = []
     if ctx.publish and not ctx.dry_run:
-        for platform, handler in (
-            ("instagram", _publish_instagram),
-            ("facebook", _publish_facebook),
-        ):
+        handlers = [("facebook", _publish_facebook)]
+        if not (ctx.since or ctx.until):
+            # Instagram no programa por API: su slot se queda para el cron de
+            # ``ig_scheduler``. Con filtro de fechas el comando es solo Facebook.
+            handlers.insert(0, ("instagram", _publish_instagram))
+        for platform, handler in handlers:
             try:
                 result = handler(ctx, tenant_id)
             except Exception as exc:
@@ -112,7 +140,7 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
             actions.append(
                 action(f"publish:{platform}", publish_status, str(result))
             )
-            if result.get("published"):
+            if result.get("published") or result.get("publication_log_updated"):
                 artifacts.append(f"publication_log:{tenant_id}")
 
     return CgoResult(
