@@ -217,11 +217,23 @@ def merge_approval_payload(
                 "first_seen_at",
                 "comment_created_at",
             }
+            review_reason = str(replacement.get("review_reason") or "").casefold()
+            clear_response = replacement.get("clear_response") is True or (
+                _is_blank(replacement.get("approved_response"))
+                and "sin el texto del meme" in review_reason
+            )
             for key, value in replacement.items():
-                if key in preserve:
+                if key in preserve or key == "clear_response":
                     continue
                 if refresh:
                     if key == "approved_response":
+                        if clear_response:
+                            combined[key] = ""
+                        elif not _is_blank(value) or _is_blank(combined.get(key)):
+                            combined[key] = value or ""
+                    elif key in {"review_reason", "risk_level"}:
+                        # Estos campos describen la evaluación más reciente;
+                        # no deben sobrevivir como alertas obsoletas al refrescar.
                         combined[key] = value or ""
                     elif not _is_blank(value):
                         combined[key] = value

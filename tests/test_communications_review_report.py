@@ -21,6 +21,11 @@ def test_genera_markdown_y_csv_desde_aprobaciones(tmp_path):
                         "comment_text": "No lo creo jajaja",
                         "character": "Universe",
                         "approved_response": "No lo creas.",
+                        "sticker_suggestion": {
+                            "filename": "no hay meme, solo te amo.jpeg",
+                            "requires_human_approval": True,
+                            "publication_authorized": False,
+                        },
                         "approved": False,
                         "agent": {
                             "model": "openai/gpt-4.1-mini",
@@ -58,12 +63,15 @@ def test_genera_markdown_y_csv_desde_aprobaciones(tmp_path):
     markdown = markdown_path.read_text(encoding="utf-8")
     assert "No lo creo jajaja" in markdown
     assert "No lo creas." in markdown
+    assert "no hay meme, solo te amo.jpeg" in markdown
+    assert "approved_sticker" in markdown
     assert "[ ] Aprobada para publicar" in markdown
     assert "commercial_claim" in markdown
     with csv_path.open("r", encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
     assert len(rows) == 2
     assert rows[0]["respuesta_propuesta"] == "No lo creas."
+    assert rows[0]["imagen_sugerida"] == "no hay meme, solo te amo.jpeg"
     assert rows[1]["calidad"] == "REVISAR"
 
 
@@ -186,3 +194,57 @@ def test_reporte_marca_descartados_y_permite_filtrarlos(tmp_path):
         rows = list(csv.DictReader(handle))
     assert rows[0]["descartado"] == "True"
     assert rows[0]["motivo_descarte"] == "contenido sexual"
+
+
+def test_resuelve_contexto_por_post_id_completo_y_expone_trazabilidad(tmp_path):
+    source = tmp_path / "comments" / "aprobaciones.json"
+    source.parent.mkdir(parents=True)
+    (tmp_path / "publication_contexts.json").write_text(
+        json.dumps({
+            "legacy-key": {
+                "publication_id": "122186328195072582",
+                "asset_ref": "2612141 - Elara - Tan guapo pero tan menso",
+                "character": "Elara",
+                "meme_text": "Tan guapo pero tan menso",
+                "published_at": "2026-12-29T11:20:00-06:00",
+            }
+        }),
+        encoding="utf-8",
+    )
+    source.write_text(json.dumps({"approvals": [{
+        "comment_id": "122186328195072582_1955863252263049",
+        "post_id": "1036844829507460_122186328195072582",
+        "comment_text": "Tan guapa pero tan mensa",
+        "approved_response": "Al menos hay simetría en el desastre.",
+        "approved": False,
+    }]}), encoding="utf-8")
+
+    item = load_review_items(source)[0]
+
+    assert item["post_id"] == "1036844829507460_122186328195072582"
+    assert item["publication_id"] == "122186328195072582"
+    assert item["contexto_asset"] == "2612141 - Elara - Tan guapo pero tan menso"
+    assert item["contexto_personaje"] == "Elara"
+    assert item["contexto_meme"] == "Tan guapo pero tan menso"
+
+
+def test_contexto_embebido_prevalece_sobre_indice_externo(tmp_path):
+    source = tmp_path / "comments" / "aprobaciones.json"
+    source.parent.mkdir(parents=True)
+    (tmp_path / "publication_contexts.json").write_text(json.dumps({
+        "p1": {"publication_id": "p1", "asset_ref": "Contexto externo"}
+    }), encoding="utf-8")
+    source.write_text(json.dumps({"approvals": [{
+        "comment_id": "c1",
+        "post_id": "page_p1",
+        "publication_context": {
+            "publication_id": "p1", "asset_ref": "Contexto embebido", "character": "Elara"
+        },
+        "comment_text": "Comentario",
+        "approved_response": "Respuesta.",
+    }]}), encoding="utf-8")
+
+    item = load_review_items(source)[0]
+
+    assert item["contexto_asset"] == "Contexto embebido"
+    assert item["contexto_personaje"] == "Elara"

@@ -228,7 +228,7 @@ python3 -m modules.cgo --mode comments_review --tenant universe --publish
 
 ## Archivos de Referencia
 
-- `references/governance.md` - Gobernanza dual-track
+- `references/governance.md` - Gobernanza dual-track y ciclo obligatorio de cambios, commits y push rutinario
 - `references/canon_integration.md` - Puente canon repo
 - `references/calendar_architecture.md` - Arquitectura calendario escalable
 - `references/core_models.md` - Modelos core (Piece, Publication, Deal, etc.)

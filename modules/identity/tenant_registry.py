@@ -8,6 +8,8 @@ from typing import Dict, Any, Optional
 import json
 from datetime import datetime, timezone
 
+from modules.identity.config import resolve_config_path
+
 
 def _project_root() -> Path:
     """Raíz del repo, sin importar en qué módulo viva este archivo."""
@@ -38,7 +40,11 @@ class TenantRegistry:
     
     def get_config_path(self, tenant_id: str) -> Path:
         """Ruta a la configuración del tenant."""
-        return self.get_tenant_dir(tenant_id) / "config.json"
+        tenant_dir = self.get_tenant_dir(tenant_id)
+        try:
+            return resolve_config_path(tenant_dir)
+        except FileNotFoundError:
+            return tenant_dir / "config.json"
     
     def get_dryrun_output_path(self, tenant_id: str) -> Path:
         """Ruta al output de dry-run del tenant."""
@@ -66,8 +72,9 @@ class TenantRegistry:
     
     def load_config(self, tenant_id: str) -> Dict[str, Any]:
         """Carga configuración del tenant."""
-        path = self.get_config_path(tenant_id)
-        if not path.exists():
+        try:
+            path = self.get_config_path(tenant_id)
+        except FileNotFoundError:
             return {}
         with path.open("r", encoding="utf-8") as f:
             return json.load(f)

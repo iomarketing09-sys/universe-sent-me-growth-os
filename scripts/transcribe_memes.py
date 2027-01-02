@@ -104,6 +104,21 @@ def transcribe(path: Path, model: str = DEFAULT_MODEL, max_side: int = 768) -> s
     return " ".join(content.split())
 
 
+def meme_text_index_path(tenant: str, base_path: Optional[Path] = None) -> Path:
+    """Resolve the index path using the same data-first policy as consumers.
+
+    Keep an existing legacy index in place when no data/ index exists; for new
+    tenants, create the canonical data/ location.
+    """
+    root = Path(base_path) if base_path else ROOT
+    tenant_dir = root / "tenants" / tenant
+    data_path = tenant_dir / "data" / "assets_meme_text.csv"
+    legacy_path = tenant_dir / "assets_meme_text.csv"
+    if data_path.is_file() or not legacy_path.exists():
+        return data_path
+    return legacy_path
+
+
 def load_index(path: Path) -> Dict[str, Dict[str, str]]:
     if not path.is_file():
         return {}
@@ -150,7 +165,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    index_path = ROOT / "tenants" / args.tenant / "assets_meme_text.csv"
+    index_path = meme_text_index_path(args.tenant)
     index = load_index(index_path)
     done = 0
     for path in candidates(args)[: args.limit]:

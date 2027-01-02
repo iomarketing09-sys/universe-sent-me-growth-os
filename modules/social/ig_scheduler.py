@@ -569,8 +569,26 @@ class IgScheduler:
             self._record_blocked(item, reason)
             return None
 
+        claim_token = None
+        if getattr(self, "persist_state", False):
+            store = self._state_store(item.tenant_id)
+            claim_token = store.claim(publish_job_key(item.tenant_id, item), item)
+            if claim_token is None:
+                job = store.get(publish_job_key(item.tenant_id, item))
+                status = job.status if job else "claim_conflict"
+                self._remember_outcome(item, "claim_conflict", state=status)
+                logger.warning(
+                    "[%s] Slot no reservado; se omite para evitar publicación concurrente (%s)",
+                    item.tenant_id,
+                    status,
+                )
+                return None
+
         try:
-            post_id = publisher.publish(item.media_filename, item.caption)
+            if str(item.post_type or "").strip().upper() in {"STORY", "STORIES"}:
+                post_id = publisher.publish_story(item.media_filename)
+            else:
+                post_id = publisher.publish(item.media_filename, item.caption)
             try:
                 from modules.intelligence.publication_context import record_publication
 
@@ -591,23 +609,34 @@ class IgScheduler:
                 )
             if getattr(self, "persist_state", False):
                 self._state_store(item.tenant_id).record_success(
-                    publish_job_key(item.tenant_id, item), item, post_id
+                    publish_job_key(item.tenant_id, item),
+                    item,
+                    post_id,
+                    claim_token=claim_token,
                 )
             self._remember_outcome(item, "published", publication_id=post_id)
             return post_id
         except Exception as e:
             if getattr(self, "persist_state", False):
-                job = self._state_store(item.tenant_id).record_failure(
-                    publish_job_key(item.tenant_id, item), item, e
-                )
-                max_attempts = self._state_store(item.tenant_id).max_attempts
+                try:
+                    job = self._state_store(item.tenant_id).record_uncertain(
+                        publish_job_key(item.tenant_id, item),
+                        item,
+                        e,
+                        claim_token=claim_token,
+                    )
+                    reason = job.last_error
+                except RuntimeError as state_error:
+                    # A newer worker may already have expired/quarantined this claim.
+                    reason = str(state_error)
                 logger.error(
-                    f"[{item.tenant_id}] Error publicando (intento {job.attempts}/{max_attempts}): "
-                    f"{job.last_error} | siguiente={job.next_attempt_at or 'dead-letter'}"
+                    "[%s] Resultado de publicación ambiguo; job en cuarentena y sin reintento automático: %s",
+                    item.tenant_id,
+                    reason,
                 )
             else:
                 logger.error(f"[{item.tenant_id}] Error publicando: {e}")
-            self._remember_outcome(item, "failed", error=str(e))
+            self._remember_outcome(item, "uncertain", error=str(e))
             return None
     
     def run_once(self) -> Dict[str, any]:
@@ -623,6 +652,7 @@ class IgScheduler:
             'skipped_future': 0,
             'skipped_backoff': 0,
             'blocked': 0,
+            'uncertain': 0,
             'dead_letter': 0,
             'by_tenant': {}
         }
@@ -633,7 +663,7 @@ class IgScheduler:
                 results['by_tenant'][tenant_id] = {
                     'processed': 0, 'published': 0, 'failed': 0,
                     'skipped_future': 0, 'skipped_backoff': 0, 'blocked': 0,
-                    'dead_letter': 0
+                    'uncertain': 0, 'dead_letter': 0
                 }
             
             # Verificar si ya es hora
@@ -677,6 +707,12 @@ class IgScheduler:
                 if outcome.get("status") == "blocked":
                     results['blocked'] += 1
                     results['by_tenant'][tenant_id]['blocked'] += 1
+                elif outcome.get("status") == "claim_conflict":
+                    results['skipped_backoff'] += 1
+                    results['by_tenant'][tenant_id]['skipped_backoff'] += 1
+                elif outcome.get("status") == "uncertain":
+                    results['uncertain'] += 1
+                    results['by_tenant'][tenant_id]['uncertain'] += 1
                 else:
                     results['failed'] += 1
                     results['by_tenant'][tenant_id]['failed'] += 1
