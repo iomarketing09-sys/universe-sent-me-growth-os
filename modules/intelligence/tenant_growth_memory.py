@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -49,6 +50,46 @@ def _snapshot_state(row: dict[str, str]) -> str:
                 continue
         return "no_data"
     return status
+
+
+def _tenant_type(tenant_dir: Path) -> str:
+    """Read the tenant business track without depending on the CGO orchestrator."""
+    from modules.identity.config import resolve_config_path
+
+    try:
+        config_path = resolve_config_path(tenant_dir)
+        config = json.loads(config_path.read_text(encoding="utf-8-sig"))
+    except (FileNotFoundError, OSError, json.JSONDecodeError):
+        return "native_digital"
+    if not isinstance(config, dict):
+        return "native_digital"
+    return str(config.get("tenant_type") or "native_digital").strip().lower()
+
+
+def _product_model_codes(tenant_dir: Path) -> set[str]:
+    """Load exact model codes from tenant product catalog and asset manifest."""
+    codes: set[str] = set()
+    for row in _read_rows(tenant_dir / "data" / "catalogo_con_assets.csv"):
+        code = str(row.get("modelo") or "").strip()
+        if code and code != "000000":
+            codes.add(code)
+    manifest_path = tenant_dir / "data" / "asset_manifest.json"
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+            for model in (manifest.get("by_model") or {}).values():
+                code = str(model.get("model_code") or "").strip()
+                if code and code != "000000":
+                    codes.add(code)
+        except (OSError, json.JSONDecodeError, AttributeError):
+            pass
+    return codes
+
+
+def _exact_product_model_code(asset_ref: str, caption: str, codes: set[str]) -> str:
+    text = f"{asset_ref} {caption}"
+    matches = [code for code in codes if re.search(r"(?<!\d)" + re.escape(code) + r"(?!\d)", text)]
+    return matches[0] if len(matches) == 1 else ""
 
 
 def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
@@ -133,6 +174,14 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
             if asset_ref:
                 asset_text_by_ref[asset_ref.casefold()] = meme_text
 
+    tenant_type = _tenant_type(tenant_dir)
+    is_physical_cro = tenant_type == "physical_cro"
+    product_model_codes = _product_model_codes(tenant_dir) if is_physical_cro else set()
+    identity_basis = (
+        "product_model_code" if product_model_codes
+        else "asset_reference" if is_physical_cro
+        else "character"
+    )
     scheduled_context_count = sum(
         bool(context_by_id.get(str(row.get("publication_id") or "").strip())
              or context_by_id.get(identity))
@@ -141,6 +190,7 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
     complete_context = partial_context = missing_context = 0
     exact_asset_text_recoveries = 0
     identity_complete = editorial_context_available = 0
+    asset_identity_count = context_record_count = product_model_identity_count = 0
     context_by_platform: dict[str, dict[str, int]] = {}
     for (platform, identity), publication in published.items():
         publication_id = str(publication.get("publication_id") or identity).strip()
@@ -157,15 +207,29 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
                 exact_asset_text_recoveries += 1
         character = str(context.get("character") or "").strip()
         caption = str(context.get("caption") or "").strip()
+        if is_physical_cro and not caption:
+            caption = str(publication.get("piece") or "").strip()
         has_asset = bool(asset_ref)
         has_meme = bool(meme_text)
-        has_identity = has_asset and bool(character)
+        product_model_code = _exact_product_model_code(asset_ref, caption, product_model_codes)
+        has_product_model = bool(product_model_code)
+        has_identity = (
+            has_asset and (has_product_model if identity_basis == "product_model_code" else True)
+            if is_physical_cro else has_asset and bool(character)
+        )
         has_editorial = has_meme or bool(caption)
+        has_complete_context = has_asset and (bool(caption) if is_physical_cro else has_meme)
         identity_complete += int(has_identity)
+        asset_identity_count += int(has_asset)
+        context_record_count += int(bool(context))
+        product_model_identity_count += int(has_product_model)
         editorial_context_available += int(has_editorial)
         platform_counts = context_by_platform.setdefault(platform or "unknown", {
             "published_publications": 0,
             "publications_with_asset": 0,
+            "publications_with_asset_identity": 0,
+            "publications_with_context_record": 0,
+            "publications_with_product_model_identity": 0,
             "publications_with_character": 0,
             "publications_with_meme_text": 0,
             "publications_with_caption": 0,
@@ -175,13 +239,16 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
         })
         platform_counts["published_publications"] += 1
         platform_counts["publications_with_asset"] += int(has_asset)
+        platform_counts["publications_with_asset_identity"] += int(has_asset)
+        platform_counts["publications_with_context_record"] += int(bool(context))
+        platform_counts["publications_with_product_model_identity"] += int(has_product_model)
         platform_counts["publications_with_character"] += int(bool(character))
         platform_counts["publications_with_meme_text"] += int(has_meme)
         platform_counts["publications_with_caption"] += int(bool(caption))
         platform_counts["publications_with_identity"] += int(has_identity)
         platform_counts["publications_with_editorial_context"] += int(has_editorial)
-        platform_counts["publications_with_complete_context"] += int(has_asset and has_meme)
-        if has_asset and has_meme:
+        platform_counts["publications_with_complete_context"] += int(has_complete_context)
+        if has_complete_context:
             complete_context += 1
         elif has_asset or has_meme or character or caption:
             partial_context += 1
@@ -231,10 +298,17 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
         "publications_with_partial_context": partial_context,
         "publications_missing_context": missing_context,
         "publications_with_identity": identity_complete,
+        "identity_basis": identity_basis,
+        "publications_with_asset_identity": asset_identity_count,
+        "publications_with_context_record": context_record_count,
+        "publications_with_product_model_identity": product_model_identity_count,
         "publications_with_editorial_context": editorial_context_available,
         "exact_asset_text_recoveries": exact_asset_text_recoveries,
         "context_coverage_pct": round(complete_context / len(published) * 100, 2) if published else None,
         "identity_coverage_pct": round(identity_complete / len(published) * 100, 2) if published else None,
+        "asset_identity_coverage_pct": round(asset_identity_count / len(published) * 100, 2) if published else None,
+        "context_record_coverage_pct": round(context_record_count / len(published) * 100, 2) if published else None,
+        "product_model_identity_coverage_pct": round(product_model_identity_count / len(published) * 100, 2) if published else None,
         "editorial_context_coverage_pct": round(editorial_context_available / len(published) * 100, 2) if published else None,
         "context_by_platform": context_by_platform,
         "captured_metric_windows": len(captured_pairs),
@@ -403,6 +477,8 @@ def build_growth_memory_snapshot(
                 "Ledger filename-derived format labels are heuristics, not validated editorial classifications.",
                 "Reuse candidates exclude assets without proven publication dates.",
                 "No historical rows are copied into active publication or metrics logs.",
+                "Native-digital context completeness uses asset plus meme text; physical-CRO context completeness uses asset plus caption.",
+                "Physical-CRO product model identity is counted only when an exact model code matches the tenant catalog or asset manifest; otherwise identity falls back to the exact asset reference.",
             ],
         },
     }

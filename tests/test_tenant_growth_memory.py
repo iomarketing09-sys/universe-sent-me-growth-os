@@ -282,3 +282,70 @@ def test_growth_memory_keeps_scheduled_posts_out_of_published_metrics(tmp_path):
     assert counts["publications_with_complete_context"] == 1
     assert counts["captured_metric_windows"] == 1
     assert counts["publications_with_captured_metrics"] == 1
+
+
+
+def test_growth_memory_uses_product_context_for_physical_cro(tmp_path):
+    import json
+
+    tenant = tmp_path / "tenants" / "physical"
+    (tenant / "config.json").parent.mkdir(parents=True, exist_ok=True)
+    (tenant / "config.json").write_text(
+        json.dumps({"tenant_id": "physical", "tenant_type": "physical_cro"}),
+        encoding="utf-8",
+    )
+    _csv(tenant / "publication_log_week2.csv",
+         ["publication_id", "platform", "status", "asset_filename", "piece"], [
+             {"publication_id": "fb_701", "platform": "Facebook", "status": "published",
+              "asset_filename": "flexi_123456_negro.jpg", "piece": "Modelo 123456 en negro."},
+             {"publication_id": "fb_702", "platform": "Facebook", "status": "published",
+              "asset_filename": "producto_sin_modelo.jpg", "piece": "Calzado cómodo para diario."},
+         ])
+    (tenant / "publication_contexts.json").write_text(json.dumps({
+        "fb_701": {"publication_id": "fb_701", "asset_ref": "flexi_123456_negro.jpg",
+                   "caption": "Modelo 123456 en negro."},
+    }), encoding="utf-8")
+    _csv(tenant / "data" / "catalogo_con_assets.csv",
+         ["modelo", "nombre_asset", "marca"], [
+             {"modelo": "123456", "nombre_asset": "MODELO DEMO", "marca": "flexi"},
+         ])
+
+    result = build_growth_memory_snapshot("physical", tmp_path)
+    counts = result["counts"]
+
+    assert counts["identity_basis"] == "product_model_code"
+    assert counts["published_publications"] == 2
+    assert counts["publications_with_complete_context"] == 2
+    assert counts["publications_with_editorial_context"] == 2
+    assert counts["publications_with_asset_identity"] == 2
+    assert counts["publications_with_context_record"] == 1
+    assert counts["publications_with_product_model_identity"] == 1
+    assert counts["publications_with_identity"] == 1
+    assert counts["product_model_identity_coverage_pct"] == 50.0
+    assert counts["context_record_coverage_pct"] == 50.0
+
+
+
+def test_growth_memory_uses_asset_identity_for_physical_tenant_without_model_catalog(tmp_path):
+    import json
+
+    tenant = tmp_path / "tenants" / "art_shop"
+    (tenant / "config.json").parent.mkdir(parents=True, exist_ok=True)
+    (tenant / "config.json").write_text(
+        json.dumps({"tenant_id": "art_shop", "tenant_type": "physical_cro"}),
+        encoding="utf-8",
+    )
+    _csv(tenant / "publication_log_week2.csv",
+         ["publication_id", "platform", "status", "asset_filename", "piece"], [
+             {"publication_id": "fb_801", "platform": "Facebook", "status": "published",
+              "asset_filename": "obra-frida-mini-10x10.jpg", "piece": "Autorretrato de Frida Kahlo."},
+         ])
+
+    result = build_growth_memory_snapshot("art_shop", tmp_path)
+    counts = result["counts"]
+
+    assert counts["identity_basis"] == "asset_reference"
+    assert counts["publications_with_identity"] == 1
+    assert counts["publications_with_asset_identity"] == 1
+    assert counts["publications_with_product_model_identity"] == 0
+    assert counts["publications_with_complete_context"] == 1

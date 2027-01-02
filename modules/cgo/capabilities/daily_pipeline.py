@@ -145,6 +145,17 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
         growth_memory_data = build_growth_memory_snapshot(tenant_id, ctx.base_path)
         counts = growth_memory_data["counts"]
         health = growth_memory_data.get("health", {})
+        identity_basis = counts.get("identity_basis")
+        identity_label = {
+            "product_model_code": "modelos de producto",
+            "asset_reference": "assets",
+            "character": "personajes",
+        }.get(identity_basis, "identidades")
+        asset_identity_detail = (
+            "" if identity_basis == "asset_reference" else
+            f"assets identificables en {counts.get('publications_with_asset_identity', 0)} "
+            f"({counts.get('asset_identity_coverage_pct', 0)}%); "
+        )
         actions.append(action(
             "growth_memory",
             "warn" if health.get("status") == "partial" else (
@@ -158,10 +169,14 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
                 f"{counts.get('validated_format_groups', 0)} formatos. "
                 f"Ledger descriptivo: {counts['character_performance_groups']} grupos de etiquetas, "
                 f"{counts['format_performance_groups']} formatos. "
-                f"Operación actual: {counts.get('published_publications', 0)} publicaciones; "
+                f"Operación actual: {counts.get('published_publications', 0)} publicadas, "
+                f"{counts.get('scheduled_publications', 0)} programadas; "
                 f"{counts.get('publications_with_complete_context', 0)} contextos completos; "
-                f"identidad en {counts.get('publications_with_identity', 0)} publicaciones "
+                f"{identity_label} identificados en {counts.get('publications_with_identity', 0)} "
                 f"({counts.get('identity_coverage_pct', 0)}%); "
+                f"{asset_identity_detail}"
+                f"registro de contexto canónico en {counts.get('publications_with_context_record', 0)} "
+                f"({counts.get('context_record_coverage_pct', 0)}%); "
                 f"contexto editorial en {counts.get('publications_with_editorial_context', 0)} "
                 f"({counts.get('editorial_context_coverage_pct', 0)}%); "
                 f"{health.get('context_gap_publications', 0)} contextos incompletos; "
