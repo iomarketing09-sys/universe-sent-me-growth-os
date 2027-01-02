@@ -55,6 +55,7 @@ def test_reconciler_uses_explicit_page_token_before_user_token(tmp_path):
         environment={
             "PAGE_ACCESS_TOKEN": "page-token",
             "META_ACCESS_TOKEN": "user-token",
+            "FB_PAGE_ID": "999",
         },
         get=get,
     )

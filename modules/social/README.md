@@ -82,6 +82,18 @@ El preflight valida credenciales, `IMAGE_HOST`, formato soportado, existencia
 del asset, peso, formato de imagen y relación de aspecto de feed. `catbox` queda
 bloqueado para producción; los tenants actuales usan `imgbb`.
 
+### Resolución de assets multi-tenant
+
+La búsqueda de assets de Instagram, Facebook y el preflight comparte
+`modules.identity.asset_paths`. Las raíces se declaran por tenant en
+`data/config.json` dentro de `social.asset_roots`, agrupadas por propósito
+(`new`, `reuse`, `published`). Las rutas relativas se resuelven contra el repo y
+contra la raíz Google Drive configurada en `GROWTH_OS_DRIVE_ROOT` (o
+`GOOGLE_DRIVE_ROOT`); por defecto se usa `~/GoogleDrive`. Se conserva
+`tenants/<id>/assets` y el campo histórico `assets_root` como compatibilidad.
+El Planner usa las mismas raíces `new` y `reuse`, evitando que selección y
+publicación consulten inventarios distintos.
+
 ## Guard de reuse: dos políticas
 
 `IgScheduler.historical_reuse_report(asset, tenant_id=...)` decide si un activo
@@ -174,8 +186,10 @@ result = publisher.publish_album(
 
 `publish_meta_import_slots()` lee `meta_import.csv`, filtra por fecha y
 despacha `PHOTO`, `CAROUSEL`, `REEL`/`VIDEO` y `TEXT`. Omite los slots ya
-registrados como `scheduled`/`published` en `publication_log*.csv`, así que
-repetir el comando no duplica.
+registrados como `scheduled`/`published`/`deleted` en `publication_log*.csv`.
+Un slot eliminado es terminal y no se vuelve a programar automáticamente; para
+reemplazarlo debe editarse explícitamente el calendario con otro asset. Repetir
+el comando no duplica publicaciones ni restaura eliminadas.
 
 Con `--since`/`--until` el modo toca **solo Facebook**, porque Instagram no
 programa por API: sus slots los publica el cron de `ig_scheduler` al vencer la
@@ -186,6 +200,30 @@ hora.
 python3 -m modules.cgo --mode meta_publishing --tenant micas-art-deco \
   --publish --since 2026-11-04 --until 2026-11-04
 ```
+
+### Conciliación automática de Facebook
+
+El ciclo existente `scripts/run_intelligence_cycle.py` ejecuta la conciliación
+para Universe cada 30 minutos, dentro del timer de Intelligence ya instalado.
+No se crea un timer adicional ni se vuelve a publicar contenido. El reconciler
+consulta únicamente filas Facebook `scheduled` con IDs Meta válidos y actualiza
+el Publication Log solo cuando Graph API confirma el mismo ID, `is_published=true`
+y un `created_time` válido. Las respuestas ambiguas o los errores quedan sin
+mutación para revisión; no se reintentan publicaciones ni se alteran estados
+`unverified`/`deleted`. Si no hay slots `scheduled`, no necesita credenciales ni
+realiza llamadas externas.
+
+Para IDs numéricos cortos del ledger, el reconciler construye el Page Post ID
+`<FB_PAGE_ID>_<post_id>` usando el Page ID del tenant; valida que coincida con
+`meta.page_id` y que los IDs compuestos existentes pertenezcan a esa misma Page.
+Las credenciales se leen exclusivamente del `.env` del tenant: no hay fallback
+a `.env` del repositorio ni al entorno del proceso. Errores de Graph API conservan
+el código y el mensaje para distinguir permisos de una confirmación real; un error
+10 no se interpreta como publicación, borrado ni fallo definitivo.
+
+La captura de métricas ocurre antes de esta conciliación en el ciclo actual;
+una publicación que cambie a `published` será elegible para sus ventanas de
+medición en la siguiente ejecución de Intelligence.
 
 ## Contexto de publicación
 
@@ -241,3 +279,26 @@ python3 -m modules.social.ig_scheduler --tenant flexi
 
 El resultado de `run_once()` separa `published`, `failed`, `skipped_future` y
 `blocked`, ambos en total y por tenant.
+
+
+## TikTok Inbox Upload
+
+`TikTokPublisher` es el adaptador multi-tenant para transferir MP4 al Inbox de TikTok mediante Content Posting API. No publica el video: la persona responsable debe completar caption/audio y confirmar la publicación desde TikTok. Direct Post no está implementado.
+
+- La configuración se resuelve desde `tenants/<id>/config.json` o `data/config.json`.
+- El token se obtiene de `TIKTOK_TOKEN_FILE` en el `.env` del tenant, de `config.tiktok.token_file`, o del archivo histórico compartido únicamente cuando su campo `brand` coincide exactamente con la identidad del tenant. El fallback `TIKTOK_ACCESS_TOKEN` solo se admite desde el `.env` del mismo tenant (compatibilidad Bam).
+- Si el token declara `brand`, debe coincidir con el tenant; si declara scopes, debe incluir `video.upload`. No se utiliza el token de otro tenant como fallback.
+- `dry_run=True` es el default y no realiza llamadas de red. La carga real requiere invocar explícitamente `upload_inbox(..., dry_run=False)`.
+- El `publish_id` y el estado de transferencia se registran en `tenants/<id>/data/social/tiktok_uploads.jsonl`; ese estado no equivale a una publicación confirmada.
+
+CLI CGO (dry-run por defecto):
+
+```bash
+python3 -m modules.cgo --mode tiktok_publishing --tenant universe --file /ruta/video.mp4
+```
+
+Para transferir realmente a Inbox se requiere `--publish`; esto no completa la publicación en TikTok:
+
+```bash
+python3 -m modules.cgo --mode tiktok_publishing --tenant universe --file /ruta/video.mp4 --publish
+```

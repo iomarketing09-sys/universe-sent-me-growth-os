@@ -34,6 +34,36 @@ def _identity(value: str) -> str:
     return str(value or "").strip()
 
 
+def _page_post_lookup_id(publication_id: str, page_id: str) -> str:
+    """Page Post reads require the page_id_post_id form for short ledger IDs."""
+    raw = str(publication_id or "").strip()
+    page = str(page_id or "").strip()
+    if "_" in raw:
+        parts = raw.split("_")
+        if len(parts) != 2 or not all(part.isdigit() for part in parts):
+            return ""
+        if page.isdigit() and parts[0] != page:
+            return ""
+        return raw
+    if raw.isdigit() and page.isdigit():
+        return f"{page}_{raw}"
+    return ""
+
+
+def _configured_page_id(tenant_root: Path) -> str:
+    """Read the tenant's configured Page ID without exposing other settings."""
+    try:
+        from modules.identity.config import resolve_config_path
+        config_path = resolve_config_path(tenant_root)
+        config = json.loads(config_path.read_text(encoding="utf-8-sig"))
+    except (FileNotFoundError, OSError, json.JSONDecodeError):
+        return ""
+    if not isinstance(config, dict):
+        return ""
+    meta = config.get("meta") or {}
+    return str(meta.get("page_id") or "").strip() if isinstance(meta, dict) else ""
+
+
 def _valid_created_time(value: Any) -> str:
     raw = str(value or "").strip()
     if not raw:
@@ -47,11 +77,11 @@ def _valid_created_time(value: Any) -> str:
     return parsed.isoformat(timespec="seconds")
 
 
-def _inspect_post(publication_id: str, *, api_version: str,
+def _inspect_post(publication_id: str, *, lookup_id: str, api_version: str,
                   access_token: str, get: Callable[..., Any] = requests.get) -> dict[str, Any]:
     try:
         response = get(
-            f"https://graph.facebook.com/{api_version}/{publication_id}",
+            f"https://graph.facebook.com/{api_version}/{lookup_id}",
             params={"fields": GRAPH_FIELDS, "access_token": access_token},
             timeout=30,
         )
@@ -60,9 +90,21 @@ def _inspect_post(publication_id: str, *, api_version: str,
         return {"publication_id": publication_id, "status": "unverified",
                 "reason": f"{type(exc).__name__}: consulta sin resultado verificable"}
 
-    if getattr(response, "status_code", 200) != 200 or not isinstance(payload, dict):
+    status_code = getattr(response, "status_code", 200)
+    if not isinstance(payload, dict) or isinstance(payload.get("error"), dict) or status_code != 200:
+        error = payload.get("error") if isinstance(payload, dict) else None
+        if isinstance(error, dict):
+            code = error.get("code")
+            subcode = error.get("error_subcode")
+            message = str(error.get("message") or "Meta no confirmó el objeto")[:300]
+            reason = f"Meta API error {code or 'unknown'}"
+            if subcode is not None:
+                reason += f"/{subcode}"
+            reason += f": {message}"
+        else:
+            reason = f"Meta respondió HTTP {status_code}; objeto no confirmado"
         return {"publication_id": publication_id, "status": "unverified",
-                "reason": "Meta no confirmó el objeto"}
+                "reason": reason}
     returned_id = str(payload.get("id") or "").strip()
     created_at = _valid_created_time(payload.get("created_time"))
     if not returned_id or _identity(returned_id) != _identity(publication_id):
@@ -88,20 +130,6 @@ def reconcile_facebook_publications(tenant_root: Path, *,
     if not ledger.is_file():
         raise FileNotFoundError(ledger)
 
-    env = dict(environment) if environment is not None else load_env_values(
-        (root.parent.parent / ".env", root / ".env"), keys=META_ENV_KEYS
-    )
-    token = (
-        env.get("META_PAGE_ACCESS_TOKEN")
-        or env.get("PAGE_ACCESS_TOKEN")
-        or env.get("PAGE_ACCES_TOKEN")
-        or env.get("META_ACCESS_TOKEN")
-        or ""
-    )
-    if not token:
-        raise ValueError("No hay credencial Meta configurada para el tenant.")
-    version = str(env.get("META_API_VERSION") or "v20.0")
-
     with ledger.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         fields = list(reader.fieldnames or [])
@@ -116,11 +144,61 @@ def reconcile_facebook_publications(tenant_root: Path, *,
         and str(row.get("status") or "").strip().lower() == "scheduled"
         and _is_meta_id(str(row.get("publication_id") or ""))
     ]
-    results = [
-        _inspect_post(str(row["publication_id"]).strip(), api_version=version,
-                      access_token=token, get=get)
-        for row in candidates
-    ]
+    # No scheduled rows means no external call and no credential dependency.
+    # This keeps the periodic Intelligence cycle quiet when the queue is empty.
+    if not candidates:
+        return {
+            "tenant": root.name, "mode": "apply" if apply else "dry_run",
+            "checked": 0, "confirmed_published": 0, "still_scheduled": 0,
+            "unverified": 0, "updated_rows": 0, "results": [],
+        }
+
+    # Meta credentials are tenant-scoped. Never fall back to the repository or
+    # process environment, where another tenant's page token could be present.
+    env = dict(environment) if environment is not None else load_env_values(
+        (root / ".env",), environ={}, keys=META_ENV_KEYS
+    )
+    token = (
+        env.get("META_PAGE_ACCESS_TOKEN")
+        or env.get("PAGE_ACCESS_TOKEN")
+        or env.get("PAGE_ACCES_TOKEN")
+        or env.get("META_ACCESS_TOKEN")
+        or ""
+    )
+    if not token:
+        raise ValueError("No hay credencial Meta configurada para el tenant.")
+    version = str(env.get("META_API_VERSION") or "v20.0")
+    env_page_id = str(env.get("FB_PAGE_ID") or env.get("META_PAGE_ID") or "").strip()
+    configured_page_id = _configured_page_id(root)
+    page_id_mismatch = bool(
+        env_page_id and configured_page_id and env_page_id != configured_page_id
+    )
+    page_id = env_page_id or configured_page_id
+
+    results = []
+    for row in candidates:
+        publication_id = str(row["publication_id"]).strip()
+        lookup_id = "" if page_id_mismatch else _page_post_lookup_id(publication_id, page_id)
+        if not lookup_id:
+            composite_page_mismatch = (
+                "_" in publication_id and page_id.isdigit()
+                and publication_id.split("_", 1)[0] != page_id
+            )
+            reason = (
+                "FB_PAGE_ID no coincide con meta.page_id del tenant" if page_id_mismatch
+                else "El Page ID del publication_id no coincide con el Page ID del tenant"
+                if composite_page_mismatch else
+                "Falta FB_PAGE_ID/meta.page_id del tenant para resolver el Page Post ID"
+            )
+            results.append({
+                "publication_id": publication_id, "status": "unverified",
+                "reason": reason,
+            })
+            continue
+        results.append(
+            _inspect_post(publication_id, lookup_id=lookup_id, api_version=version,
+                          access_token=token, get=get)
+        )
     confirmed = {item["publication_id"]: item for item in results
                  if item["status"] == "published"}
     changed = 0

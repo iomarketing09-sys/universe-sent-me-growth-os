@@ -109,3 +109,31 @@ El siguiente cambio de código no debe empezar con una reimplementación general
 4. Resolver los flags de whitespace por archivo y contenido, sin tocar datos CSV ni saltos Markdown válidos.
 5. Verificar cada commit, push autorizado y estado remoto. No ejecutar deploy ni tocar Canon sin autorización explícita.
 6. Después retomar el calendario Universe: el calendario canónico no tiene slots futuros y el borrador de 49 slots permanece `PENDING_HUMAN_REVIEW`; no importarlo ni publicarlo sin aprobación.
+
+
+## Checkpoint de continuidad — Growth Memory y reconciliación multi-tenant (2027-01-02)
+
+**Rama:** `feat/social-stories-scheduler`. Este checkpoint amplía la recuperación anterior; no sustituye el diagnóstico histórico de las secciones precedentes.
+
+### Integración técnica subida
+
+- `e98f223`: merge preventivo/idempotente de publication contexts; evita degradar alias canónicos.
+- `39722d0`: normalización de siete alias cortos/compuestos en `publication_contexts.json`, verificados contra `publication_log_week2.csv`; 728 claves preservadas, siete registros modificados.
+- `c975bee`: Growth Memory lee snapshots tanto desde `metrics/` como desde la raíz del tenant y no cuenta como capturas válidas las filas `Captured` con `insights_available=False` y contadores cero.
+- `db4c1e3`: CGO separa `published` de `scheduled`, solo vincula métricas a publicaciones confirmadas y alerta sobre slots programados vencidos.
+- `c39f629`: Growth Memory usa definiciones de contexto por track (native digital: asset + meme; physical CRO: asset + caption), separa registro canónico de contexto operativo y valida códigos de modelo contra catálogo/manifest.
+- `a6aa21b`: los históricos legacy de Universe quedan como fuentes opcionales para otros tenants; el health check se basa en contexto y medición operativa reales.
+
+### Estado operativo read-only
+
+- `daily_pipeline` al 2027-01-02: Universe 466 publicadas; Flexi 59 publicadas y 44 programadas vencidas; Mica's Art & Deco 27 publicadas y 10 programadas vencidas. Las 54 filas vencidas no se cambiaron automáticamente.
+- Facebook reconciliation dry-run con credenciales aisladas por tenant: Flexi 38/44 IDs confirmados `is_published=true`, los 38 `created_time` coinciden con el slot local dentro de ±2 minutos; 6 quedaron `unverified` por Graph API error 10 (requiere `pages_read_engagement` o Page Public Content Access). Mica's 9/10 confirmados, los nueve timestamps coinciden dentro de ±2 minutos; 1 `unverified` por el mismo error de permisos/acceso.
+- Los 47 casos confirmados **no se han escrito** en los Publication Logs; los siete ambiguos permanecen sin mutación. `apply=False`, `updated_rows=0` en ambas consultas. Se requiere aprobación explícita para actualizar los 47 registros confirmados; no inferir el estado de los siete restantes.
+- El reconciler ahora resuelve IDs cortos como `<FB_PAGE_ID>_<post_id>`, valida Page ID contra `meta.page_id`, conserva errores Graph API y solo lee `.env` del tenant (sin fallback a credenciales de repo/proceso). Los IDs compuestos de otra Page quedan `unverified`.
+- Growth Memory: Flexi 59/59 contextos operativos completos (asset + caption), 55/59 con registro canónico, 28/59 con código de modelo exacto; 59 publicaciones confirmadas sin ventanas métricas capturadas. Mica's 25/27 contextos completos, 26/27 assets identificables, 11/27 registros canónicos; 26 publicaciones sin métricas. Universe mantiene 215 contextos incompletos y 133 publicaciones sin métricas.
+
+### Límites y siguiente paso
+
+- No se reescribieron ledgers, snapshots, calendarios ni estados; no se publicó ni programó contenido. Sin deploy y sin cambios en Canon.
+- El siguiente cambio operativo pendiente es aplicar, con autorización, solo los 47 cambios confirmados por Meta (38 Flexi + 9 Mica's), guardando `created_time` como `published_at`. Mantener los siete casos error 10 en `scheduled`/`unverified` hasta resolver permisos o conseguir evidencia adicional.
+- Suite completa posterior a la corrección de IDs/credenciales: **819 passed, 294 warnings**. Graphify posterior: **7,120 nodos, 18,686 raw edges**, sin nodos/edges/endpoints inválidos. El nuevo código quedó probado, pero no se ha desplegado ni se han aplicado cambios a los ledgers.
