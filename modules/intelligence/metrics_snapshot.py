@@ -760,7 +760,14 @@ def api_get(page_token: str, endpoint: str, params: Dict = None) -> Dict:
         if r.status_code >= 400:
             try:
                 err_data = r.json()
-                return {'error': err_data.get('error', {}).get('message', f'HTTP {r.status_code}'), 'status': r.status_code, 'code': err_data.get('error', {}).get('code', '')}
+                api_error = err_data.get('error', {})
+                return {
+                    'error': api_error.get('message', f'HTTP {r.status_code}'),
+                    'status': r.status_code,
+                    'code': api_error.get('code', ''),
+                    'subcode': api_error.get('error_subcode', ''),
+                    'type': api_error.get('type', ''),
+                }
             except:
                 return {'error': f'HTTP {r.status_code}', 'status': r.status_code}
         return r.json()
@@ -963,8 +970,22 @@ def capture_reactions_breakdown(page_token: str, post_id: str) -> Dict[str, int]
     return breakdown
 
 
-def _classify_insight_error(message: Any) -> str:
-    """Distingue métrica retirada, permiso faltante y error transitorio."""
+def _classify_insight_error(error: Any) -> str:
+    """Clasifica errores Graph API sin confundir objetos inexistentes con permisos."""
+    if isinstance(error, dict):
+        code = _to_int(error.get('code'))
+        subcode = _to_int(error.get('subcode') or error.get('error_subcode'))
+        message = error.get('error') or error.get('message') or ''
+        # Graph API 100/33 indica objeto inexistente/no disponible/no compatible.
+        # El mensaje genérico menciona permisos, pero no demuestra falta de scope.
+        if code == 100 and subcode == 33:
+            return 'object_unavailable'
+        if code == 10:
+            return 'access_or_object'
+        if code in {200, 299}:
+            return 'permission'
+    else:
+        message = error
     text = str(message or "").lower()
     if "valid insights metric" in text or "métrica válida" in text:
         return "retired"
@@ -988,7 +1009,7 @@ def capture_post_insights(page_token: str, post_id: str) -> Dict[str, Any]:
         result = api_get(page_token, f'{post_id}/insights', {'metric': metric, 'period': period})
         if isinstance(result, dict) and 'error' in result:
             unavailable.append(metric)
-            reasons[metric] = _classify_insight_error(result.get('error'))
+            reasons[metric] = _classify_insight_error(result)
             continue
         data = result.get('data', []) if isinstance(result, dict) else []
         values = data[0].get('values', []) if data else []
