@@ -107,8 +107,10 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
             if result.get("error"):
                 actions.append(action(f"publish:{platform}", "warn", result["error"]))
                 continue
+            failed = int(result.get("failed", 0) or 0)
+            publish_status = "warn" if failed else "ok"
             actions.append(
-                action(f"publish:{platform}", "ok", str(result))
+                action(f"publish:{platform}", publish_status, str(result))
             )
             if result.get("published"):
                 artifacts.append(f"publication_log:{tenant_id}")
@@ -124,5 +126,3 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
         next_actions=next_actions,
         data={"schedule_rows": rows, "schedule_file": str(path) if path else None},
     )
-            failed = int(result.get("failed", 0) or 0)
-            publish_status = "warn" if failed else "ok"
