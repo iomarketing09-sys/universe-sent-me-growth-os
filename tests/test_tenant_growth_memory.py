@@ -190,3 +190,58 @@ def test_growth_memory_exposes_validated_history_separately_from_legacy_sources(
     assert result["signals"]["validated_characters"][0]["group"] == "Kael"
     assert result["signals"]["validated_formats"]
     assert result["provenance"]["validated_history"]["dataset_version"] == "validated_2026-12-16"
+
+
+def test_growth_memory_separates_identity_editorial_and_complete_context_by_platform(tmp_path):
+    tenant = tmp_path / "tenants" / "demo"
+    _csv(tenant / "publication_log_week2.csv",
+         ["publication_id", "platform", "status", "asset_filename"], [
+             {"publication_id": "fb_401", "platform": "Facebook", "status": "published", "asset_filename": "260401 - Kael.png"},
+             {"publication_id": "fb_402", "platform": "Facebook", "status": "published", "asset_filename": "260402 - Maeve.png"},
+             {"publication_id": "ig_403", "platform": "Instagram", "status": "published", "asset_filename": "260403 - Elara.png"},
+         ])
+    (tenant / "publication_contexts.json").parent.mkdir(parents=True, exist_ok=True)
+    (tenant / "publication_contexts.json").write_text(
+        '{"fb_401":{"publication_id":"fb_401","character":"Kael","meme_text":"Remate"},'
+        '"fb_402":{"publication_id":"fb_402","character":"Maeve","caption":"Caption editorial"}}',
+        encoding="utf-8",
+    )
+
+    result = build_growth_memory_snapshot("demo", tmp_path)
+    counts = result["counts"]
+
+    assert counts["publications_with_identity"] == 2
+    assert counts["publications_with_editorial_context"] == 2
+    assert counts["publications_with_complete_context"] == 1
+    assert counts["identity_coverage_pct"] == 66.67
+    assert counts["editorial_context_coverage_pct"] == 66.67
+    assert counts["context_coverage_pct"] == 33.33
+    assert counts["context_by_platform"]["facebook"]["publications_with_identity"] == 2
+    assert counts["context_by_platform"]["instagram"]["publications_with_identity"] == 0
+    assert counts["context_by_platform"]["instagram"]["published_publications"] == 1
+
+
+def test_growth_memory_reads_legacy_root_metrics_snapshot_log(tmp_path):
+    tenant = tmp_path / "tenants" / "physical"
+    _csv(tenant / "publication_log_week2.csv",
+         ["publication_id", "platform", "status"], [
+             {"publication_id": "fb_501", "platform": "Facebook", "status": "published"},
+             {"publication_id": "fb_502", "platform": "Facebook", "status": "published"},
+         ])
+    _csv(tenant / "metrics_snapshot_log.csv",
+         ["publication_id", "platform", "window", "status", "captured_at_utc"], [
+             {"publication_id": "fb_501", "platform": "Facebook", "window": "E24",
+              "status": "Captured", "captured_at_utc": "2027-01-01T10:00:00+00:00"},
+             {"publication_id": "fb_501", "platform": "Facebook", "window": "E72",
+              "status": "No_Data", "captured_at_utc": "2027-01-02T10:00:00+00:00"},
+             {"publication_id": "fb_502", "platform": "Facebook", "window": "E24",
+              "status": "Captured", "captured_at_utc": "2027-01-01T11:00:00+00:00"},
+         ])
+
+    result = build_growth_memory_snapshot("physical", tmp_path)
+    counts = result["counts"]
+
+    assert counts["source_rows"]["metrics_snapshots"] == 3
+    assert counts["captured_metric_windows"] == 2
+    assert counts["failed_or_no_data_metric_windows"] == 1
+    assert counts["publications_with_captured_metrics"] == 2

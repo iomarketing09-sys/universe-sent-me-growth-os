@@ -22,6 +22,11 @@ def _read_rows(path: Path) -> list[dict[str, str]]:
         return []
 
 
+def _first_existing_path(*paths: Path) -> Path:
+    """Resolve canonical nested metrics paths with support for tenant legacy layouts."""
+    return next((path for path in paths if path.is_file()), paths[0])
+
+
 def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
     """Join current operational records by exact publication ID; never infer links."""
     def publication_identity_key(publication_id: str, platform: str = "") -> str:
@@ -67,7 +72,11 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
         except (OSError, json.JSONDecodeError):
             pass
 
-    review_rows = _read_rows(tenant_dir / "metrics" / "publication_contexts_review.csv")
+    review_path = _first_existing_path(
+        tenant_dir / "metrics" / "publication_contexts_review.csv",
+        tenant_dir / "publication_contexts_review.csv",
+    )
+    review_rows = _read_rows(review_path)
     for row in review_rows:
         record_id = str(row.get("id") or "").strip()
         if record_id:
@@ -94,7 +103,9 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
 
     complete_context = partial_context = missing_context = 0
     exact_asset_text_recoveries = 0
-    for (_, identity), publication in published.items():
+    identity_complete = editorial_context_available = 0
+    context_by_platform: dict[str, dict[str, int]] = {}
+    for (platform, identity), publication in published.items():
         publication_id = str(publication.get("publication_id") or identity).strip()
         short_id = identity
         context = dict(context_by_id.get(publication_id) or context_by_id.get(short_id) or {})
@@ -107,16 +118,44 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
                 meme_text = asset_text_by_ref.get(asset_key, "")
             if meme_text:
                 exact_asset_text_recoveries += 1
+        character = str(context.get("character") or "").strip()
+        caption = str(context.get("caption") or "").strip()
         has_asset = bool(asset_ref)
         has_meme = bool(meme_text)
+        has_identity = has_asset and bool(character)
+        has_editorial = has_meme or bool(caption)
+        identity_complete += int(has_identity)
+        editorial_context_available += int(has_editorial)
+        platform_counts = context_by_platform.setdefault(platform or "unknown", {
+            "published_publications": 0,
+            "publications_with_asset": 0,
+            "publications_with_character": 0,
+            "publications_with_meme_text": 0,
+            "publications_with_caption": 0,
+            "publications_with_identity": 0,
+            "publications_with_editorial_context": 0,
+            "publications_with_complete_context": 0,
+        })
+        platform_counts["published_publications"] += 1
+        platform_counts["publications_with_asset"] += int(has_asset)
+        platform_counts["publications_with_character"] += int(bool(character))
+        platform_counts["publications_with_meme_text"] += int(has_meme)
+        platform_counts["publications_with_caption"] += int(bool(caption))
+        platform_counts["publications_with_identity"] += int(has_identity)
+        platform_counts["publications_with_editorial_context"] += int(has_editorial)
+        platform_counts["publications_with_complete_context"] += int(has_asset and has_meme)
         if has_asset and has_meme:
             complete_context += 1
-        elif has_asset or has_meme or str(context.get("character") or "").strip():
+        elif has_asset or has_meme or character or caption:
             partial_context += 1
         else:
             missing_context += 1
 
-    snapshots = _read_rows(tenant_dir / "metrics" / "metrics_snapshot_log.csv")
+    snapshot_path = _first_existing_path(
+        tenant_dir / "metrics" / "metrics_snapshot_log.csv",
+        tenant_dir / "metrics_snapshot_log.csv",
+    )
+    snapshots = _read_rows(snapshot_path)
     latest_snapshot_by_pair: dict[tuple[str, str, str], tuple[str, str]] = {}
     for row in snapshots:
         publication_id = str(row.get("publication_id") or "").strip()
@@ -151,8 +190,13 @@ def _operational_evidence(tenant_dir: Path) -> dict[str, Any]:
         "publications_with_complete_context": complete_context,
         "publications_with_partial_context": partial_context,
         "publications_missing_context": missing_context,
+        "publications_with_identity": identity_complete,
+        "publications_with_editorial_context": editorial_context_available,
         "exact_asset_text_recoveries": exact_asset_text_recoveries,
         "context_coverage_pct": round(complete_context / len(published) * 100, 2) if published else None,
+        "identity_coverage_pct": round(identity_complete / len(published) * 100, 2) if published else None,
+        "editorial_context_coverage_pct": round(editorial_context_available / len(published) * 100, 2) if published else None,
+        "context_by_platform": context_by_platform,
         "captured_metric_windows": len(captured_pairs),
         "pending_metric_windows": len(pending_pairs),
         "failed_or_no_data_metric_windows": len(failed_pairs),

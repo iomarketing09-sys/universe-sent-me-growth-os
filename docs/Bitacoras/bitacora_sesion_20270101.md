@@ -622,3 +622,13 @@ La hipótesis más sólida es `object_unavailable`/ID no verificable, no falta g
 - SHA-256 del JSON integrado: `ad3743e6370007596eddf71d1baee3d99586e354f04d66dab2c9a5deae0ed46d`. Pruebas `tests/test_publication_context.py`: **8 passed**.
 - Commit `39722d0` (`data(universe): normalize canonical publication context aliases`) y push confirmados; HEAD, upstream y `git ls-remote` coinciden en `39722d01008e5549c97ba13ee7375f638d874e0a`.
 - El respaldo `publication_contexts.pre_alias_normalization_20270102.json` se conserva localmente como rollback y no se versionó. No hubo deploy ni escrituras en Meta, calendario o métricas.
+
+## Growth Memory — compatibilidad de rutas métricas entre tenants (2027-01-02)
+
+- La ejecución read-only de `daily_pipeline` en Universe y Flexi mostró que Flexi reportaba cero snapshots pese a tener `tenants/flexi/metrics_snapshot_log.csv` (309 filas). La causa era que `_operational_evidence()` solo leía `metrics/metrics_snapshot_log.csv`, ruta usada por Universe pero no por Flexi.
+- Se añadió resolución compatible para `metrics/metrics_snapshot_log.csv` y el layout legacy `metrics_snapshot_log.csv`; también se conserva compatibilidad para `publication_contexts_review.csv` en ambas ubicaciones. La ruta anidada tiene prioridad cuando ambas existen.
+- Prueba de regresión para tenant physical CRO con snapshots en raíz: **9 tests de `test_tenant_growth_memory.py` pasan**. Suite completa posterior: **808 passed, 294 warnings** (deprecaciones SQLite preexistentes).
+- Verificación con datos reales, sin escrituras: Universe sigue leyendo 1,098 snapshots (926 Captured, 12 Pending, 25 Failed/No_Data asociados a publicaciones); Flexi ahora lee sus 309 snapshots (118 Captured, 191 No_Data). El conteo de Flexi ya no oculta evidencia por una diferencia de layout.
+- Graphify actualizado tras el cambio: **7,090 nodos, 18,607 raw edges**. Diagnose: 0 unverified nodes, 0 non-object edges, 0 missing/dangling endpoints; 13 self-loops y 337 pares dirigidos colapsados. Se mantienen 443 archivos no clasificados y 7 SQL sin extracción por falta de `tree_sitter_sql`.
+- La memoria de Flexi continúa `partial`: cinco fuentes históricas específicas no existen y el modelo actual de contexto todavía mide identidad con campos de personaje/meme, no con identidad de producto. No se inventó una equivalencia ni se marcó como completo; queda como siguiente parte del mismo trabajo de memoria multi-tenant, con evidencia de catálogo/asset manifest por validar.
+- No se modificaron datos operativos, snapshots, publicación, calendario ni Meta. Sin deploy.
