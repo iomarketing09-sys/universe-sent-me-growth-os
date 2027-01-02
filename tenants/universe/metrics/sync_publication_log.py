@@ -25,6 +25,9 @@ METRICS_DIR = Path(__file__).resolve().parent
 TENANT_DIR = METRICS_DIR.parent
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 TENANT_ID = TENANT_DIR.name
 ROOT_ENV_PATH = REPO_ROOT / ".env"
 TENANT_ENV_PATH = TENANT_DIR / ".env"
@@ -184,12 +187,36 @@ def fetch_instagram_media(page_token: str, user_token: str, page_id: str) -> Lis
     return rows
 
 
+def _publication_merge_key(row: Dict[str, str]) -> str:
+    """Build a platform-scoped identity, normalizing Facebook ID aliases.
+
+    Graph API can return ``page_id_post_id`` while the publisher originally
+    stored only ``post_id``. They are the same Facebook publication; merging
+    them here lets the external ``published`` confirmation update the existing
+    row instead of appending a duplicate. Instagram IDs remain untouched.
+    """
+    platform = str(row.get("platform") or "").strip().lower()
+    publication_id = str(row.get("publication_id") or "").strip()
+    parts = publication_id.split("_")
+    if (
+        platform == "facebook"
+        and len(parts) == 2
+        and all(part.isdigit() for part in parts)
+    ):
+        publication_id = parts[-1]
+    if publication_id:
+        return f"{platform}|{publication_id}"
+    return (
+        f"{platform}|{row.get('date')}|{row.get('time')}|"
+        f"{row.get('asset_filename')}"
+    )
+
+
 def merge_rows(existing: Iterable[Dict[str, str]], incoming: Iterable[Dict[str, str]]) -> List[Dict[str, str]]:
     merged: Dict[str, Dict[str, str]] = {}
     order: List[str] = []
     for row in [*existing, *incoming]:
-        publication_id = (row.get("publication_id") or "").strip()
-        key = publication_id or f"{row.get('date')}|{row.get('time')}|{row.get('asset_filename')}"
+        key = _publication_merge_key(row)
         if key not in merged:
             order.append(key)
             merged[key] = {field: row.get(field, "") or "" for field in LOG_FIELDS}
