@@ -551,16 +551,45 @@ def save_snapshot_log(tenant_id: str, snapshots: List[MetricsSnapshot]) -> None:
 
 
 def _dedupe_rank(snapshot: MetricsSnapshot):
-    """Prefiere una captura válida y, entre varias, la primera medición."""
+    """Prefiere la captura válida con mayor evidencia, no solo la más temprana.
+
+    Las capturas duplicadas pueden diferir porque Meta respondió primero con
+    contadores vacíos y después con métricas reales. Se prioriza el estado,
+    luego la disponibilidad/cobertura de insights y finalmente los contadores
+    observados. La hora más temprana solo desempata capturas equivalentes.
+    """
     status_rank = {
         SnapshotStatus.CAPTURED.value: 0,
         SnapshotStatus.NO_DATA.value: 1,
         SnapshotStatus.FAILED.value: 2,
         SnapshotStatus.PENDING.value: 3,
     }.get(snapshot.status, 4)
+    unavailable = {
+        item.strip() for item in (snapshot.unavailable_metrics or '').split(',')
+        if item.strip()
+    }
+    metric_fields = (
+        'reactions', 'comments', 'shares', 'reaction_like', 'reaction_love',
+        'reaction_wow', 'reaction_haha', 'reaction_sorry', 'reaction_anger',
+        'reaction_care', 'reach', 'impressions', 'views', 'saved',
+        'total_interactions', 'engaged_users', 'clicks', 'video_views',
+        'video_watch_time', 'video_views_organic', 'video_view_time',
+        'video_complete_views', 'video_length',
+    )
+    values = [max(0, _to_int(getattr(snapshot, field, 0))) for field in metric_fields]
+    nonzero_metrics = sum(value > 0 for value in values)
+    observed_total = sum(values)
     captured = _parse_snapshot_datetime(snapshot.captured_at_utc)
     captured_key = captured or datetime.max.replace(tzinfo=timezone.utc)
-    return (status_rank, captured_key, snapshot.snapshot_id)
+    return (
+        status_rank,
+        not snapshot.insights_available,
+        len(unavailable),
+        -nonzero_metrics,
+        -observed_total,
+        captured_key,
+        snapshot.snapshot_id,
+    )
 
 
 def dedupe_snapshot_log(
