@@ -4,7 +4,7 @@
 **Tenant de referencia:** Universe Sent Me
 **Tipo:** diagnóstico read-only de continuidad; no es un plan de reconstrucción
 **Rama:** `feat/social-stories-scheduler`
-**HEAD observado:** `f4abbc9` (`origin/feat/social-stories-scheduler`, divergencia 0/0)
+**HEAD observado al corte original:** `f4abbc9` (dato histórico; corregido en el checkpoint de recuperación del 2027-01-02)
 
 ## 1. Propósito y criterio
 
@@ -87,3 +87,25 @@ Systemd mostró timers de Growth OS para IG, Intelligence, Ads, Comments, Commen
 Este corte fue read-only respecto de datos operativos y plataformas. No se alteraron `publish_state.json`, `publication_log_week2.csv`, `meta_import.csv`, snapshot ledger, Experiment Log, Hypothesis Bank, `publication_contexts.json`, credenciales, Meta, TikTok, YouTube, timers ni Canon. No se publicaron ni programaron piezas. No se hizo dedupe, backfill, migración ni deploy.
 
 El siguiente cambio de código no debe empezar con una reimplementación general: primero se debe cerrar la conciliación de Facebook y recuperar un calendario vigente, manteniendo el contrato de CGO y usando Graphify para cualquier modificación estructural.
+
+## Checkpoint de recuperación del workspace — 2027-01-02
+
+**Corte de inspección:** 2027-01-02 13:09 CST. Revisión read-only del estado de Git; no se limpiaron, movieron, sobrescribieron ni descartaron cambios.
+
+- Rama activa: `feat/social-stories-scheduler`. HEAD local `09f151660e52e794fee21273eab9b9faefa5d58b`; upstream `origin/feat/social-stories-scheduler`; `git ls-remote` confirmó el mismo SHA remoto. No hay commits locales pendientes de push ni commits remotos nuevos respecto del HEAD local.
+- Índice Git vacío: no había cambios staged. Workspace: 907 entradas reportadas por `git status`: 135 archivos tracked modificados, 12 rutas tracked eliminadas y 760 rutas/archivos untracked. El conjunto es acumulativo desde octubre/noviembre hasta 2027-01-02; no representa una sola tarea.
+- Las 12 rutas eliminadas bajo `tenants/universe/` tienen equivalentes nuevos en `data/` o `tools/` (migración de estructura aparente); deben verificarse como renombres antes de stagear, no tratarse como borrados independientes.
+- `graphify-out/` aparece untracked y no está ignorado; contiene grafo, HTML y cache generada. No incluirlo en commits hasta confirmar la política del repositorio.
+- Worktree adicional `cgo/reconcile-publication-contexts-20261230` está disponible y limpio en `a62523b`, alineado con su upstream. El worktree `/tmp/growth-os-gsc-fix` no existe; Git conserva metadata prunable para esa ubicación. No se ejecutó prune.
+- El diff completo `git -c core.whitespace=cr-at-eol diff --check` detecta 207 líneas marcadas en cuatro archivos: 194 en `comments_log.csv`, 6 en `governance.md`, 5 en la bitácora 2026-11 y 2 en `SKILL.md`. Hay valores CSV multilínea y saltos Markdown de dos espacios; no se hizo limpieza masiva ni se alteraron finales de línea. Requiere clasificación por contenido antes de corregir.
+- La corrección reciente de alias sigue en el workspace: `publication_context.py`, su prueba, `publication_contexts.json`, respaldo previo y Graphify. La suite registrada en la sección anterior fue 807 passed, 294 warnings; no se repitió en este checkpoint.
+- Snapshot técnico de recuperación fuera del repositorio: `/tmp/growth-os-recovery-20270102.json`. Incluye estado por ruta, tamaños, fechas y SHA-256 de archivos elegibles.
+
+### Orden de recuperación
+
+1. Mantener intacto el workspace y usar el snapshot como línea base.
+2. Agrupar cambios por unidad funcional y procedencia; comparar con commits, bitácoras, handoffs y worktrees antes de stagear.
+3. Cerrar primero unidades verificadas con commits selectivos; no usar `git add -A`.
+4. Resolver los flags de whitespace por archivo y contenido, sin tocar datos CSV ni saltos Markdown válidos.
+5. Verificar cada commit, push autorizado y estado remoto. No ejecutar deploy ni tocar Canon sin autorización explícita.
+6. Después retomar el calendario Universe: el calendario canónico no tiene slots futuros y el borrador de 49 slots permanece `PENDING_HUMAN_REVIEW`; no importarlo ni publicarlo sin aprobación.
