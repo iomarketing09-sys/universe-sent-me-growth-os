@@ -124,3 +124,5 @@ def run(ctx: CgoContext, tenant_id: str) -> CgoResult:
         next_actions=next_actions,
         data={"schedule_rows": rows, "schedule_file": str(path) if path else None},
     )
+            failed = int(result.get("failed", 0) or 0)
+            publish_status = "warn" if failed else "ok"
