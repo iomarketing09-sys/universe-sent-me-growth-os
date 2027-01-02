@@ -91,7 +91,13 @@ def reconcile_facebook_publications(tenant_root: Path, *,
     env = dict(environment) if environment is not None else load_env_values(
         (root.parent.parent / ".env", root / ".env"), keys=META_ENV_KEYS
     )
-    token = env.get("META_PAGE_ACCESS_TOKEN") or env.get("META_ACCESS_TOKEN") or ""
+    token = (
+        env.get("META_PAGE_ACCESS_TOKEN")
+        or env.get("PAGE_ACCESS_TOKEN")
+        or env.get("PAGE_ACCES_TOKEN")
+        or env.get("META_ACCESS_TOKEN")
+        or ""
+    )
     if not token:
         raise ValueError("No hay credencial Meta configurada para el tenant.")
     version = str(env.get("META_API_VERSION") or "v20.0")

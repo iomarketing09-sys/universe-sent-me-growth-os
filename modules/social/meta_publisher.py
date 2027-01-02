@@ -177,9 +177,14 @@ class MetaPublisher:
             or meta_env.get("META_PAGE_ID")
             or meta_env.get("FB_PAGE_ID")
         )
+        explicit_page_token = (
+            meta_env.get("META_PAGE_ACCESS_TOKEN")
+            or meta_env.get("PAGE_ACCESS_TOKEN")
+            or meta_env.get("PAGE_ACCES_TOKEN")
+        )
         self.access_token = (
             access_token
-            or meta_env.get("META_PAGE_ACCESS_TOKEN")
+            or explicit_page_token
             or meta_env.get("META_ACCESS_TOKEN")
         )
         dry_run_str = meta_env.get("META_DRY_RUN", "true").lower() in (
@@ -197,7 +202,7 @@ class MetaPublisher:
                 meta_env.get("META_PAGE_ID") or meta_env.get("FB_PAGE_ID")
             )
             token_configured = bool(
-                meta_env.get("META_PAGE_ACCESS_TOKEN")
+                explicit_page_token
                 or meta_env.get("META_ACCESS_TOKEN")
             )
             raise ValueError(
@@ -700,7 +705,11 @@ def _logged_facebook_slots(tenant_root: Path) -> set[tuple[str, str]]:
                     if (row.get("platform") or "").strip().lower() != "facebook":
                         continue
                     status = (row.get("status") or "").strip().lower()
-                    if status not in {"scheduled", "published"}:
+                    # Deleted is terminal too: the same calendar slot must not
+                    # silently recreate a post that an operator removed.
+                    # Unverified is quarantined: never recreate the slot until
+                    # an operator resolves its external publication state.
+                    if status not in {"scheduled", "published", "deleted", "unverified"}:
                         continue
                     logged.add(
                         ((row.get("date") or "").strip(), (row.get("time") or "").strip())
