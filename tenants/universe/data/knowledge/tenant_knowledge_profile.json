@@ -1,0 +1,2131 @@
+{
+  "schema_version": "1.0.0",
+  "tenant_id": "universe",
+  "generated_at": "2027-01-01T22:20:00-06:00",
+  "profile_status": "VERIFIED",
+  "sources": [
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/00 Índice.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/00 Índice.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "d3023de3ffca1bc8e49e208e3649b1fa4eb81e98",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:28.595695+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/01 ADN/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "3fc978e4baeb35667129d3ecad0cdfee871f23e7",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:29.247791+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01 Núcleo Existencial.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/01 ADN/01 Núcleo Existencial.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "34e11a30aebd27e21cc7304686799a418dac0c03",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:29.904139+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.01 Tesis Emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/01 ADN/01.01 Tesis Emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "709f8328a375edba5870a8fc97eb424dfa8f19e6",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:30.527962+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.02 Verdad Central.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/01 ADN/01.02 Verdad Central.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "699f9705a20004cca5809e3ad888b1808ddab925",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:31.210392+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.03 Principio Creativo.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/01 ADN/01.03 Principio Creativo.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "e43e23b4e36c0bc5385ad9f39966de7445d195ee",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:31.829950+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.04 Anti-tono.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/01 ADN/01.04 Anti-tono.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "43f967efd28c5a27a7918b7b59a6b576c8c63755",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:32.406429+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.05 Motor Narrativo.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/01 ADN/01.05 Motor Narrativo.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "5917b9e062f8d48fa5aa2d92b1ebefd3b93f0031",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:32.998965+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Ilustraciones únicas.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Ilustraciones únicas.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "5d50062b0aa039cdeae991e74d60ebeb4cdda082",
+      "document_status": "UNKNOWN",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:33.609802+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "c0e488a29d6c227de9a68325ab476ffcf595da82",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:34.217707+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "39acbf17e6bb2f825af9121c26a9fa61c2e00bdf",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:34.798374+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "3c4a015be24392858eddfc2b930687e780c4092c",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:35.389993+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "5c3b0adc5073258de51cc045c44485a66fdc0f37",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:35.969703+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "44ef245c308db99fd8f9b4cc5e14392f6aee32c9",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:36.561153+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "26bc5e4e4a6c95688e6e7b2efa0f904aeb762061",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:37.161609+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "0cbbeb682d6c7bead0259ce697e4f09ad2034b35",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:37.757371+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "57286955d6e9e469b1775d84d64e94361beaa597",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:38.356708+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "9012b6d83c9eaab0cf1b21c463e2a81ef9a2ae66",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:38.975749+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "be4cf858684931da901a6a7b8b64f0dbf83ef2ef",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:39.591390+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "8987091c54e96b8044122025c10cde15d1f2ed15",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:40.207990+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "8b6fa134af704063d799288f5fc71419037a9d4e",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:40.770746+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "12ae0e4f00d7061fefa19ed2f9ff51821546fe4e",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:41.393514+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "33eda5c03be628bc1e72ead0715c9771de9503b8",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:41.998168+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "50b128588870526c52a8af228fb511fab75a5b82",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:42.613984+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "0ffb7c77920e0def246f64804fa7345b1e3e1f1e",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:43.204876+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "f0825dc0fb5d558449bea511df9f2b2731b9ebb2",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:43.830216+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "e79c30370d66eed92915f8d14df4730079b87a5d",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:44.413158+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "4ccc71260c0d0c300e8513971463bd05f73c154d",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:44.988230+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "418f59a099647611754a0a5a91b8ff84ccd69b7a",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:45.576104+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "97a24c12904ce6d201dbf7b6daaf0fecec8fdfee",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:46.166949+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "caf0e7b08ab96d1ae46df80c655392793ecc9797",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:46.772779+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "b65ac443cf885699f85830389c2f5aca16aca1ef",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:47.377930+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "d3a8044a410d7924e648c6f43040e8f15efef27a",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:47.973894+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "fde64b3ddef22f0dbe36f000ac176531d3f50b97",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:48.572313+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "36b5c5adf5a04e580aa88ce94aed3eed3e251d4f",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:49.197035+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "21c1732e137bdf2c41d5c734a4490c5d064fe47f",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:49.784186+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "387788f302fb10fdf0df5075c6cc67d16e5e737b",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:50.380963+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "00563cb180932faad349d8cf722026b3e8cd0818",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:50.960781+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "859d4c0d18051ffc49cdc0ea0e4d2256e60cf896",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:51.577438+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "04b7f7a4c6a8393bbd7ec0baab70ebf50eb37a50",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:52.194783+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "f0781e4ba608ece74f0e3d42e39efe1bfb81d149",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:52.813902+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "b7487301066fa8fe270c7cac568c55d79a9ee538",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:53.456538+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "e00b391fdd742875031c9a76dd5899e5bea84ab9",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:54.048706+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "2210078da0e6e450f89e8e0794481e23b99f0f0c",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:54.666261+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "82d9fa21bb2022c6c0852a50430ec2a284c699e2",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:55.278043+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "14ba18c397227b8e12e3994705ab4dfc4ac787d9",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:55.897564+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "7cb1708e24458f6d5f578e691e3c45dba6b3bb2c",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:56.512373+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "ef4a69b785ae0808290043feb03791af2f8b5743",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:57.147606+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "a20be447725344306f9024235d2e47d6db0c2f07",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:57.727074+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "5db2cb657d40f9efec36dda804b936a473f3ac30",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:58.321006+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "3a73f99f27fdad0e2132a295f1fc9856cca85be6",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:58.952032+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "6a7dc3a562b6b6075f719af50602cfc46b60c3e7",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:24:59.529157+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "cf1c4630be30c92b6a255720c383cdcb57ebefc3",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:00.100972+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "b1372df30087b19838845ebc864b273d88ce52d6",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:00.693285+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/01 Territorio emocional.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/01 Territorio emocional.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "5f1e50ffe6d7e92e999e102e73b8cabcbbf8aed9",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:01.294755+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/02 Relaciones.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/02 Relaciones.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "da767b0aade907414cfac325e411458bdbf8efed",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:01.902707+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/03 Reglas de diseño.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/03 Reglas de diseño.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "48a36b7f0492c1a13f85d06156b63f13800bc1f5",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:02.544638+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "629146def260fe1922ae452830597fb0d3f54adb",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:03.213826+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/01 Principio 0.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/01 Principio 0.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "0747ecaa9aecefe41d351229a5252ffb6cace785",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:03.772059+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/02 Principio 1.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/02 Principio 1.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "0f399d0eff5a63a2b2eb865917661b274a41872c",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:04.359894+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/03 Principio 2.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/03 Principio 2.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "ba3c4e6c1048d886c6cb763dc4500ddacec7fc8e",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:04.955608+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/04 Principio 3.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/04 Principio 3.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "bd75926edd62d11cc4756c61b270897b12183254",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:05.550382+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/05 Principio 4.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/05 Principio 4.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "9c4a3fa89a3baa665dcfec13a310f0e7e3c22050",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:06.139088+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/06 Principio 5.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/06 Principio 5.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "65318b465e73350ee81a590cb372417f8cb1af92",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:06.706879+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/07 Principio 6.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/07 Principio 6.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "8908725a0a499b814801b9325dfbddbd369254d0",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:07.325627+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/08 Principio 7.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/08 Principio 7.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "fd21c4c9c445962a4402111b400a74a851c56b91",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:07.910821+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/09 Principio 8.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/09 Principio 8.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "c2ee0ff80ec47f6bba4b0f9fe4ffaad96c08a8ad",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:08.525492+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/03 Filosofía/10 Regla Estructural.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/03 Filosofía/10 Regla Estructural.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "9f2aef1831e3a9f414dad8336dd85384ed768eaf",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:09.136732+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/04 Cosmogonía/00 Resumen.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/04 Cosmogonía/00 Resumen.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "8860696af1aaaaa0e9f17439932d87c0ae44619b",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:09.734938+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/04 Cosmogonía/Capa 1.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/04 Cosmogonía/Capa 1.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "57ffd2f6f64e2a80193f6afff7c796a7d56272bb",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:10.366667+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/04 Cosmogonía/Capa 2 - Origen de la Magia.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/04 Cosmogonía/Capa 2 - Origen de la Magia.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "ffb1e6bdf43d4db41403b759c2d2f5bf4d57d2de",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:11.000621+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/04 Cosmogonía/Capa 3.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/04 Cosmogonía/Capa 3.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "8b582fff7ed9538daedd03672042aacb239a997d",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:11.604700+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/04 Cosmogonía/Capa 4 - Leyes.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/04 Cosmogonía/Capa 4 - Leyes.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "31db48738218127d2a638aa287c7b3e0cca2c1d4",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:12.183073+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/04 Cosmogonía/Capa 5 - Lugares.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/04 Cosmogonía/Capa 5 - Lugares.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "a8f16ad0dd589f7def23bb750b03c0978660bd91",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:12.771376+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/05 Pendientes/00 Índice.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/05 Pendientes/00 Índice.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "7f58980908d183214e0266023e6563cb6b02c7fc",
+      "document_status": "PENDIENTE",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:13.399373+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/05 Pendientes/Cosmogonía pendiente/Regla de oro de la Cosmogonía.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/05 Pendientes/Cosmogonía pendiente/Regla de oro de la Cosmogonía.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "b0ca01bff8c09329adc36404bbb51136da2a69ed",
+      "document_status": "PENDIENTE",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:13.991199+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/05 Pendientes/Filosofía pendiente/Excepción de Anti-tono en Reels - hipótesis.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/05 Pendientes/Filosofía pendiente/Excepción de Anti-tono en Reels - hipótesis.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "1293a9456f6dc5cc53a7bfb26a650b6ad1968213",
+      "document_status": "PENDIENTE",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:14.589303+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/05 Pendientes/Filosofía pendiente/Sexto Principio - hipótesis.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/05 Pendientes/Filosofía pendiente/Sexto Principio - hipótesis.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "71d1170ecdad39652b69de531b314ebabf6406c8",
+      "document_status": "PENDIENTE",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:15.174725+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/06 Lugares/00 Estándar de Lugares.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/06 Lugares/00 Estándar de Lugares.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "d5de603ae4c79f1b52d4304b4ebcdb8b87e13fdf",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:15.750549+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/06 Lugares/00 Índice.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/06 Lugares/00 Índice.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "312dd12679cfbfb22b0cebcae0491a23a542bb19",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:16.335364+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/06 Lugares/El Bosque.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/06 Lugares/El Bosque.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "9bc0d61a9c59b0626f6c507e637138244c8cffc8",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:16.903089+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/06 Lugares/Jardines Eternos.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/06 Lugares/Jardines Eternos.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "066b4f32ac9e05a2265f114d4d7710d6d554be5f",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:17.475517+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/06 Lugares/La Ciudad.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/06 Lugares/La Ciudad.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "ea0705f0c5efe47b6aefccc9ac2158b7c8c72e70",
+      "document_status": "PENDIENTE",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:18.053098+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/06 Lugares/La Hoguera.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/06 Lugares/La Hoguera.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "63884ee1be70e837d6a22839e87462b41997f49a",
+      "document_status": "PENDIENTE",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:18.618406+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/06 Lugares/La Plaza del Mercado.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/06 Lugares/La Plaza del Mercado.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "ad9fd7e68b35e9712521c750fc6a8291d4b0e6fb",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:19.217249+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/06 Lugares/Mar de Nubes.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/06 Lugares/Mar de Nubes.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "569dbf8ed41919196b7d8006e00b8bc8ad88a4c2",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:19.827133+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/07 Historias/00 Estándar de Historias.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/07 Historias/00 Estándar de Historias.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "4ea0afa876881d06ebba0558e4532fe377b43f1e",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:20.454247+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/07 Historias/00 Índice.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/07 Historias/00 Índice.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "38437c09b30cae1a694dcb0f1f68663dd415863e",
+      "document_status": "CANON",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:21.057705+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/99 Reportes/2026-07-24 - Estado del Proyecto.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/99 Reportes/2026-07-24 - Estado del Proyecto.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "f70685752ba1f3950495937cce5ca279a89c1ae1",
+      "document_status": "UNKNOWN",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:21.620894+00:00"
+    },
+    {
+      "source_id": "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/README.md",
+      "authority": "canonical",
+      "repository": "iomarketing09-sys/universe-sent-me-1",
+      "path": "Universe Sent Me - Biblia/README.md",
+      "ref": "main",
+      "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+      "blob_sha": "d72f2d7724c088a29f7e543d69d1120243b0d6d0",
+      "document_status": "UNKNOWN",
+      "version": null,
+      "last_verified_at": "2026-12-29T19:25:22.211603+00:00"
+    }
+  ],
+  "domains": {
+    "identity": [
+      "Universe Sent Me"
+    ],
+    "characters": [
+      "El Fantasma",
+      "El Ganso",
+      "El Hada",
+      "El Payaso",
+      "Elara",
+      "Evan",
+      "Kael",
+      "Maeve",
+      "Universe",
+      "Wilfred"
+    ],
+    "strategy": [
+      "Estrategia narrativa y creativa"
+    ],
+    "audience": [],
+    "products_services": [],
+    "channels": [],
+    "assets": [],
+    "history": [],
+    "metrics": [],
+    "experiments": [],
+    "decisions": [],
+    "governance": []
+  },
+  "projections": [
+    {
+      "projection_id": "character:universe",
+      "domain": "characters",
+      "subject": "Universe",
+      "data": {
+        "subject": "Universe",
+        "aliases": [],
+        "circle": "Primer Círculo",
+        "territory": "Observa y ayuda a otros, pero evita hacerse la pregunta propia y teme que su valor dependa de ser útil.",
+        "external_desire": "Seguir encontrando la forma correcta de aparecer para quien necesita algo.",
+        "internal_need": "Aceptar que comprender a otros no equivale a ser comprendido y permitirse expresar su propia pregunta.",
+        "fear": "Que, si deja de ayudar, nadie tenga una razón para quedarse con él.",
+        "contradiction": "Se esconde detrás de su función de anfitrión; puede usar la ayuda como escudo.",
+        "distinctive": "No es quien tiene todas las respuestas; es quien observa todas las preguntas.",
+        "guardrails": [
+          "No convertirlo en mascota omnisciente o autoridad moral.",
+          "Puede fallar ayudando y debe participar directamente en ocasiones.",
+          "El sarcasmo directo es una capa válida, no desprecio hacia otros."
+        ],
+        "visual": {
+          "base": "Gato pequeño de pelaje blanco/crema, orejas rosadas por dentro.",
+          "fixed_features": [
+            "Gafas redondas oscuras de estilo steampunk con montura dorada y detalle de engranaje; permanentes e innegociables.",
+            "Las gafas ocultan completamente sus ojos."
+          ],
+          "wardrobe": "Puede variar por contexto; las gafas permanecen."
+        }
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Universe/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:wilfred",
+      "domain": "characters",
+      "subject": "Wilfred",
+      "data": {
+        "subject": "Wilfred",
+        "aliases": [],
+        "circle": "Primer Círculo",
+        "territory": "Gnomo guardián del bosque, antiguo y de personalidad seca; genuinamente sabio, pero usa la sabiduría como armadura.",
+        "external_desire": "Seguir siendo alguien confiable y mantener la imagen de guardián que no se deja arrastrar por el caos.",
+        "internal_need": "Permitirse no saber sin renunciar a su sabiduría.",
+        "fear": "Que, al dejar caer la ironía, aparezca miedo viejo y no una profundidad excepcional.",
+        "contradiction": "La sabiduría es real, pero la convirtió en armadura para acercarse a la verdad ajena sin acercarse a la propia.",
+        "distinctive": "Su máscara funciona y por eso es difícil de detectar; Universe reconoce en él una arquitectura de ocultamiento parecida.",
+        "guardrails": [
+          "No volverlo sentimental ni quitarle la ironía y la distancia.",
+          "Su vulnerabilidad debe convivir con su carácter, no reemplazarlo."
+        ]
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Wilfred/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:elara",
+      "domain": "characters",
+      "subject": "Elara",
+      "data": {
+        "subject": "Elara",
+        "aliases": [],
+        "circle": "Primer Círculo",
+        "territory": "Intuitiva y simbólica; lee cartas y patrones y tiene sensibilidad especial hacia los demás.",
+        "external_desire": "Ser quien comprende e interpreta a los demás antes de que sepan qué necesitan.",
+        "internal_need": "Aceptar que no necesita comprender por completo a alguien para merecer cariño, ni traducirse constantemente para ser comprendida.",
+        "fear": "Descubrir que, después de leer las historias de otros, nunca aprendió a leer la propia.",
+        "contradiction": "Se adelanta a comprender al otro para no exponerse primero; su máscara parece generosidad y puede confundir amor con utilidad.",
+        "distinctive": "Su máscara se disfraza de virtud; comparte con Universe la estructura de interpretar a otros y no interpretarse a sí misma.",
+        "guardrails": [
+          "Su evolución no es volverse menos intuitiva ni dejar de leer a los demás.",
+          "Puede hablar de forma directa y atrevida; no imponerle una voz casi nunca directa."
+        ]
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Elara/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:ganso",
+      "domain": "characters",
+      "subject": "El Ganso",
+      "data": {
+        "subject": "El Ganso",
+        "aliases": [
+          "Ganso"
+        ],
+        "circle": "Primer Círculo",
+        "territory": "Criatura con estética de empresario poderoso, smoking, sirvientes y actitud de quien cree haber entendido las reglas del mundo.",
+        "external_desire": "Construir un mundo donde nada ocurra por accidente y todo tenga plan, jerarquía y explicación.",
+        "internal_need": "Aceptar que incluso el mejor plan necesita espacio para lo inesperado.",
+        "fear": "Que el mundo nunca fue controlable y que planearlo todo solo fue una forma de sentirse a salvo.",
+        "contradiction": "El control no nace del deseo de dominar, sino de sentirse seguro frente al caos; convierte todo en competencia y jerarquía.",
+        "distinctive": "Contrasta filosóficamente con Universe: control frente a aceptación de lo que no puede controlarse.",
+        "guardrails": [
+          "No hacerlo dejar de planear ni volverlo despreocupado.",
+          "Su arco permite que el plan coexista con lo inesperado."
+        ]
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Ganso/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:payaso",
+      "domain": "characters",
+      "subject": "El Payaso",
+      "data": {
+        "subject": "El Payaso",
+        "aliases": [
+          "Silvio",
+          "Payaso"
+        ],
+        "circle": "Primer Círculo",
+        "territory": "Convierte su propio ridículo en una broma antes de que alguien más pueda usarlo contra él; oculta vergüenza, no tristeza.",
+        "external_desire": "Llegar primero a la broma sobre sí mismo y controlar cuándo queda como payaso.",
+        "internal_need": "Descubrir que puede quedar expuesto y que alguien puede quedarse sin que tenga que hacer primero el chiste.",
+        "fear": "Que, si no se ríe de sí mismo primero, alguien más lo hará y fijará ese error como su identidad.",
+        "contradiction": "Convierte la vergüenza en comedia para evitar que otros la conviertan en arma.",
+        "distinctive": "Hace compartible una experiencia individual al nombrar primero su propio ridículo.",
+        "guardrails": [
+          "Nunca hacer reír porque sea tonto, ingenuo o inconsciente de su ridículo.",
+          "Expresión aprobada: sonrisa ladeada y cómplice, con una ceja levantada; nunca el payaso triste clásico."
+        ],
+        "visual": {
+          "fixed_features": [
+            "Expresión de sonrisa ladeada y cómplice, con una ceja levantada."
+          ],
+          "avoid": [
+            "Lágrimas pintadas, cejas caídas o mueca del payaso triste clásico."
+          ]
+        }
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Primer Círculo/Payaso/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:maeve",
+      "domain": "characters",
+      "subject": "Maeve",
+      "data": {
+        "subject": "Maeve",
+        "aliases": [
+          "Chica del Suéter"
+        ],
+        "circle": "Segundo Círculo",
+        "territory": "Vulnerabilidad expresada con humor ácido; el cariño y la ternura se notan debajo del tono, no por encima.",
+        "external_desire": "Sostener la versión idealizada que otros tienen de ella, por miedo a perder afecto si la corrige.",
+        "internal_need": "Poder mostrarse como es sin depender de la versión idealizada que los demás quieren.",
+        "fear": "Que, si deja de ser quien todos creen que es, dejen de querer conocerla.",
+        "contradiction": "Puede mantener activamente una imagen idealizada y dejar que otros la malinterpreten por miedo a exponerse.",
+        "distinctive": "Su sarcasmo funciona como capa fina para expresar cariño; junto con Kael representa una pareja establecida y no idealizada.",
+        "guardrails": [
+          "El sarcasmo no debe herir realmente; es filo cariñoso, no arma.",
+          "Maeve y Chica del Suéter son el mismo personaje, no dos personajes distintos."
+        ],
+        "visual": {
+          "base": "Mujer joven.",
+          "fixed_features": [
+            "Look fijado por uso real: suéter y shorts."
+          ],
+          "wardrobe": "El look de suéter y shorts está fijado como identidad visual."
+        }
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Maeve/03 Reglas de diseño.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chica del Suéter/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:kael",
+      "domain": "characters",
+      "subject": "Kael",
+      "data": {
+        "subject": "Kael",
+        "aliases": [
+          "Chico de los Pantalones"
+        ],
+        "circle": "Segundo Círculo",
+        "territory": "Identidad sostenida en pareja; su territorio combina bromas, roces cotidianos y ternura física sin que una cosa cancele la otra.",
+        "external_desire": null,
+        "internal_need": "Sostener la vulnerabilidad sin dejar que el humor la reemplace.",
+        "fear": "No se formula un miedo separado en la ficha de Kael. La ficha de Chico de los Pantalones describe el temor a descubrir que, debajo de la admiración, no hay nadie esperando para conocerlo de verdad.",
+        "contradiction": "Muestra cariño con acciones y presencia física antes que con palabras; puede bromear, pero no usar el humor en lugar de estar presente.",
+        "distinctive": "Es pareja establecida de Maeve; la relación se sostiene en fricciones cotidianas y en elegirse al día siguiente.",
+        "guardrails": [
+          "No usar el humor para minimizar o evadir vulnerabilidad real con Maeve.",
+          "Si debe elegir entre el chiste fácil y quedarse presente, debe elegir quedarse.",
+          "Kael y Chico de los Pantalones son el mismo personaje."
+        ],
+        "visual": {
+          "base": "Hombre joven de complexión física notoria.",
+          "fixed_features": [
+            "Pantalón negro y collar de placa."
+          ],
+          "wardrobe": "El look fijado por uso real es pantalón negro y collar de placa; otras prendas pueden variar según contexto."
+        }
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Kael/03 Reglas de diseño.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Chico de los Pantalones/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:evan",
+      "domain": "characters",
+      "subject": "Evan",
+      "data": {
+        "subject": "Evan",
+        "aliases": [],
+        "circle": "Segundo Círculo",
+        "territory": "Autenticidad inconsciente: vive más de lo que se piensa y todavía no se observa desde afuera.",
+        "external_desire": "No se formula un deseo externo específico en la ficha; vive preguntando qué harán hoy, no cómo lo ven.",
+        "internal_need": "No se formula una necesidad interna correctiva; su función es hacer visible por contraste el esfuerzo de esconderse.",
+        "fear": "Fragilidad latente, no consciente para el personaje: cuánto puede durar alguien así antes de que el mundo le enseñe a esconderse.",
+        "contradiction": "Su presencia no está construida alrededor de una máscara consciente; no se analiza desde afuera.",
+        "distinctive": "No enseña ni da lecciones; su autenticidad contrasta con el esfuerzo de los demás por esconderse.",
+        "guardrails": [
+          "Nunca convertirlo en ejemplo a seguir, lección o sabio inconsciente.",
+          "No definir como románticos sus vínculos con Elara o Hada: el canon los deja abiertos."
+        ]
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Evan/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:fantasma",
+      "domain": "characters",
+      "subject": "El Fantasma",
+      "data": {
+        "subject": "El Fantasma",
+        "aliases": [
+          "Fantasma"
+        ],
+        "circle": "Segundo Círculo",
+        "territory": "Identidad congelada por un momento que nunca terminó; no representa la muerte, la pérdida ni la nostalgia, sino la parte que no logró seguir adelante.",
+        "external_desire": null,
+        "internal_need": "No se define una necesidad correctiva simple; soltar podría sentirse como dejar de existir.",
+        "fear": "No saber quién sería si dejara ir aquello que más lo define.",
+        "contradiction": "Permanece atrapado en una conexión que no terminó; la identidad se sostiene en ese instante.",
+        "distinctive": "Es un personaje detenido, no simplemente triste; contrasta con Evan, que vive sin observarse.",
+        "guardrails": [
+          "Nunca reducirlo a nostalgia, sentimentalismo o tristeza simple.",
+          "Su apego al pasado responde a una lógica interna de supervivencia."
+        ]
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Fantasma/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "character:hada",
+      "domain": "characters",
+      "subject": "El Hada",
+      "data": {
+        "subject": "El Hada",
+        "aliases": [
+          "Kiri"
+        ],
+        "circle": "Segundo Círculo",
+        "territory": "El asombro: una emoción aparece antes de que exista el mecanismo para esconderla; el nacimiento de la primera máscara.",
+        "external_desire": null,
+        "internal_need": "Conocer el mundo, incluso sus partes dolorosas, sin perder la capacidad de maravillarse.",
+        "fear": "La ficha no formula un miedo específico.",
+        "contradiction": "Puede hacer preguntas genuinamente simples porque todavía no ha aprendido a usar la curiosidad como escudo.",
+        "distinctive": "Sus preguntas simples pueden tocar a otros sin convertirse en lecciones; comparte con Evan una presencia sin necesidad de traducirse, por razones distintas.",
+        "guardrails": [
+          "Su crecimiento no es dejar de ser inocente; el asombro puede convertirse en decisión de vida.",
+          "No definir como romántico su vínculo con Evan: el canon lo deja abierto."
+        ],
+        "visual": {
+          "fixed_features": [
+            "Objeto personal confirmado: una varita."
+          ],
+          "limits": [
+            "La función narrativa de la varita y su relación con la magia todavía no están desarrolladas."
+          ]
+        }
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/01 Territorio emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/02 Relaciones.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/02 Personajes/Segundo Círculo/Hada/03 Reglas de diseño.md"
+      ]
+    },
+    {
+      "projection_id": "identity:universe_sent_me",
+      "domain": "identity",
+      "subject": "Universe Sent Me",
+      "data": {
+        "brand_name": "Universe Sent Me",
+        "brand_type": "Serie y universo narrativo construido alrededor de personajes, historias y reconocimiento emocional.",
+        "universal_wound": "La sensación de que la experiencia propia todavía no tiene nombre ni traducción, y por eso parece solitaria.",
+        "driving_contradiction": "Todos queremos ser comprendidos, pero casi siempre nos escondemos detrás del humor.",
+        "central_question": "¿Qué pasa cuando todos buscamos ser comprendidos, pero pasamos la mayor parte del tiempo escondiéndonos?",
+        "central_truth": "Las personas se sienten menos solas cuando descubren que alguien más ya vivió lo mismo.",
+        "emotional_palette": [
+          "Identificación",
+          "Absurdo cómodo",
+          "Complicidad",
+          "Ternura sin sentimentalismo"
+        ],
+        "tone": "Curiosa, empática y ligeramente absurda ante la existencia; puede ser directa, grosera y sexual cuando el chiste lo pide. Se ríe con los personajes, no de ellos.",
+        "ecosystem_role": "Universe es el centro de gravedad que conecta las historias; no es el protagonista obligatorio ni una autoridad que tiene todas las respuestas.",
+        "ecosystem_rule": "Los personajes no existen para servir la historia de Universe; Universe existe para conectar las historias de los personajes.",
+        "anti_tone": [
+          "Cínica",
+          "Moralista",
+          "Pretenciosa",
+          "Cruel",
+          "Demasiado consciente de su propia filosofía"
+        ]
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01 Núcleo Existencial.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.01 Tesis Emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.02 Verdad Central.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.03 Principio Creativo.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.04 Anti-tono.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.05 Motor Narrativo.md"
+      ]
+    },
+    {
+      "projection_id": "strategy:narrative",
+      "domain": "strategy",
+      "subject": "Estrategia narrativa y creativa",
+      "data": {
+        "strategy_type": "Estrategia narrativa y creativa canónica; no equivale a un plan vigente de distribución o adquisición por canal.",
+        "strategic_question": "¿Qué pasa cuando todos buscamos ser comprendidos, pero pasamos la mayor parte del tiempo escondiéndonos?",
+        "value_mechanism": "Acompañar, no enseñar: el público reconoce una experiencia propia en otra persona y se siente menos solo.",
+        "creative_principle": "La profundidad nunca debe aparecer antes que el humor.",
+        "narrative_engine": [
+          "Existe un patrón",
+          "Universe lo percibe",
+          "Otro personaje reconoce su propia experiencia",
+          "Nace una conexión",
+          "Aparece significado",
+          "Disminuye la soledad"
+        ],
+        "story_filter": [
+          "Alguien casi se deja ver",
+          "La historia no explica ni resuelve definitivamente la pregunta central",
+          "El humor y la historia funcionan antes de que aparezca la segunda capa de profundidad"
+        ],
+        "narrative_architecture": {
+          "fixed_cast": "70% — historias del elenco fijo, relaciones, conflictos y evolución acumulada",
+          "new_characters_or_places": "30% — historias de nuevos personajes o lugares que expanden el universo sin reemplazar el elenco"
+        },
+        "evidence_notes": [
+          "El Canon incorpora un corte descriptivo de 200 publicaciones entre 2026-11-01 y 2026-12-03; sus observaciones son evidencia histórica incorporada al documento, no garantía de resultados futuros.",
+          "El documento distingue publicaciones orientadas a alcance/compartidos y publicaciones orientadas a conversación; no reduce el éxito a una sola métrica.",
+          "El Canon registra reuse como fuente relevante de publicaciones de alto alcance y señala que las fotos superaron a los reels en el corte jul-sep 2026; esto debe tratarse como evidencia histórica delimitada, no como regla eterna."
+        ],
+        "execution_boundary": "Esta proyección no declara vigente la parrilla, los horarios, los targets trimestrales ni las hipótesis listadas en estrategia_base.md (2026-09-06). Ese documento operativo requiere revalidación independiente."
+      },
+      "source_refs": [
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/00 Resumen.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01 Núcleo Existencial.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.01 Tesis Emocional.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.02 Verdad Central.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.03 Principio Creativo.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.04 Anti-tono.md",
+        "github:iomarketing09-sys/universe-sent-me-1:Universe Sent Me - Biblia/01 ADN/01.05 Motor Narrativo.md"
+      ]
+    }
+  ],
+  "confidence": {
+    "confirmed": [
+      {
+        "domain": "characters",
+        "projection_count": 10,
+        "basis": "CANON documents pinned by source_id, commit_sha and blob_sha"
+      },
+      {
+        "domain": "identity",
+        "projection_count": 1,
+        "basis": "ADN CANON: Núcleo Existencial, Tesis Emocional, Verdad Central, Principio Creativo y Anti-tono; fuentes fijadas por source_id, commit_sha y blob_sha."
+      },
+      {
+        "domain": "strategy",
+        "projection_count": 1,
+        "basis": "Motor Narrativo y documentos ADN CANON; proyección limitada a estrategia narrativa/creativa, no a distribución comercial por canal."
+      }
+    ],
+    "inferred": [],
+    "unknown": [
+      {
+        "domain": "audience",
+        "basis": "No hay proyección validada de segmentos, necesidades, demografía ni audiencia objetivo en el TKP actual."
+      },
+      {
+        "domain": "channels",
+        "basis": "No hay estrategia vigente por canal proyectada desde una fuente operativa validada."
+      },
+      {
+        "domain": "operational_marketing_strategy",
+        "basis": "tenants/universe/docs/Estrategias/estrategia_base.md está fechado 2026-09-06 y contiene calendario, targets e hipótesis sin confirmación actual de vigencia; se conserva como referencia pendiente de revalidación, no como estrategia activa."
+      }
+    ]
+  },
+  "permissions": {
+    "automatic": [
+      "read_canonical_metadata"
+    ],
+    "approval_required": [
+      "refresh_operational_projections"
+    ],
+    "prohibited": [
+      "write_canonical_repository",
+      "promote_pending_to_canon"
+    ]
+  },
+  "conflicts": [],
+  "source_snapshot": {
+    "repository": "iomarketing09-sys/universe-sent-me-1",
+    "ref": "main",
+    "commit_sha": "cbe8d7a147810aa461dab9eb3eb504667c591a7d",
+    "tree_sha": "cabf4ba99dc5cb6ed4fd65a5bae3f8713f709a6d",
+    "document_count": 90
+  },
+  "operational_registry": [
+    {
+      "entity_id": "character:chipitillo",
+      "domain": "characters",
+      "subject": "Chipitillo",
+      "status": "ACTIVE",
+      "authority": "operational",
+      "basis": "Confirmación explícita del usuario; vigente en Planner, sin ficha CANON ni proyección narrativa.",
+      "canonical_projection": "none",
+      "confirmed_at": "2026-12-29"
+    }
+  ],
+  "operational_knowledge": {
+    "schema_version": "1.0.0",
+    "generated_at": "2027-01-01T22:20:00-06:00",
+    "status": "PARTIAL",
+    "sources": [
+      {
+        "source_id": "file:publication_log",
+        "authority": "operational",
+        "path": "tenants/universe/publication_log_week2.csv",
+        "sha256": "7fba53f82a407c054db7df5ca96884b1e3efe6a08422f1cf8cf38ff20df5108b",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Ledger operativo de publicaciones y estados FB/IG."
+      },
+      {
+        "source_id": "file:platform_analysis",
+        "authority": "historical",
+        "path": "tenants/universe/reports/video_history_analysis_2026-12-21_v1/PLATFORM_ANALYSIS_REPORT.md",
+        "sha256": "6989820f6ce78cb06e17c6b9f14bcb602adf4560519f1b0e02bc9421646127dc",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Inventario y análisis descriptivo de video por plataforma; corte 21–22 dic 2026."
+      },
+      {
+        "source_id": "file:platform_deep_dive",
+        "authority": "historical",
+        "path": "tenants/universe/reports/video_history_analysis_2026-12-21_v1/PLATFORM_DEEP_DIVE_REPORT.md",
+        "sha256": "028820cc88292e7a4bddbf1c6eced2889c9e57f2d68b9802cdc9129932808d52",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Análisis exploratorio por categorías candidatas; clasificación heurística."
+      },
+      {
+        "source_id": "file:platform_baseline",
+        "authority": "historical",
+        "path": "tenants/universe/reports/video_history_analysis_2026-12-21_v1/platform_baseline_summary.csv",
+        "sha256": "fafa4be00d108b7c8f93a3d40df3cdaffa42f3cc5793b8def12b8e59f9b0aa6c",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Resumen de medianas históricas de video por plataforma."
+      },
+      {
+        "source_id": "file:platform_experiment_design",
+        "authority": "proposal",
+        "path": "tenants/universe/reports/video_history_analysis_2026-12-21_v1/PLATFORM_EXPERIMENT_DESIGN_V1.md",
+        "sha256": "8ed24ccd1cf73d8c5913d92907a7ac9bf04dc298a68fa3be373bcdb957af6c46",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Diseño de experimentos por plataforma; propuesta no aprobada."
+      },
+      {
+        "source_id": "file:platform_hypotheses",
+        "authority": "proposal",
+        "path": "tenants/universe/reports/video_history_analysis_2026-12-21_v1/PLATFORM_HYPOTHESES_PROPOSAL_V1.md",
+        "sha256": "d04b3553ea75f9ee566b96cb2b8bf33423da4b7e9b091dc857680018eb1e9e15",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Hipótesis multiplataforma; borrador no activado."
+      },
+      {
+        "source_id": "file:hypothesis_bank",
+        "authority": "operational",
+        "path": "tenants/universe/experiments/hypothesis_bank.csv",
+        "sha256": "d8ab2b2fb25938a33a21e0ed0fac80fe26d05b33cc866fef83a75ce5a8e379d7",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Banco operativo de hipótesis; estados registrados."
+      },
+      {
+        "source_id": "file:experiment_log",
+        "authority": "operational",
+        "path": "tenants/universe/experiment_log.csv",
+        "sha256": "a7825389fed0fbe828d02ffa704fe26a8305ba3992d20e39d0d56549934f0e99",
+        "recorded_at": "2027-01-01T22:18:00-06:00",
+        "notes": "Registro de observaciones; hash actualizado tras sincronización incremental. OBS-D896FB8D conserva 740 vistas, 36 likes, 0 shares y 0 comments; la actualización no modifica su clasificación no pre-registrada."
+      },
+      {
+        "source_id": "file:page_insights",
+        "authority": "operational",
+        "path": "tenants/universe/metrics/page_insights_daily_2026-12-22_2026-12-28.json",
+        "sha256": "4ec001b350a3c6b44773354d5bcfa905c7634147a4f3ddfc70b3759d8980c459",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Captura diaria de Meta Page Insights, 22–28 dic 2026."
+      },
+      {
+        "source_id": "file:strategy_base_legacy",
+        "authority": "historical",
+        "path": "tenants/universe/docs/Estrategias/estrategia_base.md",
+        "sha256": "4bcd37f6cedb433fdfd761add793d5a6594e9c9312bfe37cab575a5c854b52b5",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Documento operativo fechado 6 sep 2026; no revalidado como estrategia vigente."
+      },
+      {
+        "source_id": "file:decision_ledger",
+        "authority": "governance",
+        "path": "docs/DECISION_LEDGER.md",
+        "sha256": "3591d7a41a0e6d543eaa9b54737077b7c8593d72f6b0670b490f79beb5541cf3",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Contrato vigente de niveles de evidencia, aprobación y Decision Cards."
+      },
+      {
+        "source_id": "file:decision_card_hb003",
+        "authority": "governance",
+        "path": "docs/decision_cards/2026-11-05_HB-UNI-003.md",
+        "sha256": "73b441810bacf82f50c2d1141165cc648640fbec8ed4a8070f2470a2599b5406",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Tarjeta retrospectiva HB-UNI-003, estado draft."
+      },
+      {
+        "source_id": "file:decision_card_hb004",
+        "authority": "governance",
+        "path": "docs/decision_cards/2026-11-07_HB-UNI-004.md",
+        "sha256": "7c8eba548db3edb84ba3d625b838db28fb2e331508b9da89c94514942bc88066",
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Tarjeta HB-UNI-004, draft/L2 candidata, no prueba de aprobación."
+      },
+      {
+        "source_id": "file:cgo_skill",
+        "authority": "governance",
+        "path": "skills/growth-cgo/SKILL.md",
+        "sha256": "52da88ef6f9f4412b9564b79add02a936a9ce8469a86854d9911a830fb716809",
+        "recorded_at": "2027-01-01T21:48:00-06:00",
+        "notes": "Reglas operativas y gates actuales de CGO."
+      },
+      {
+        "source_id": "operator_reported:platform_editorial_learnings",
+        "authority": "operator_reported",
+        "path": null,
+        "sha256": null,
+        "recorded_at": "2027-01-01T21:45:50-06:00",
+        "notes": "Aprendizajes expresados directamente por el operador en conversaciones previas; no equivalen a una medición independiente ni a una regla aprobada."
+      },
+      {
+        "source_id": "file:channel_strategy_proposal",
+        "authority": "proposal",
+        "path": "tenants/universe/reports/channel_strategy_proposal_2027-01-01_v1/CHANNEL_STRATEGY_PROPOSAL.md",
+        "sha256": "beda3031c96a2e56c7450974c624275d82221d547451a239fccfb0b3e3710c09",
+        "recorded_at": "2027-01-01T22:20:00-06:00",
+        "notes": "Propuesta CGO de roles, prioridades editoriales y medición por canal; pendiente de revisión del operador, no activada. Formato Markdown normalizado sin espacios finales."
+      }
+    ],
+    "projections": [
+      {
+        "projection_id": "channels:distribution_presence",
+        "domain": "channels",
+        "subject": "Presencia documentada por plataforma",
+        "status": "PARTIAL",
+        "evidence_level": "observed_historical",
+        "data": {
+          "Facebook": {
+            "ledger_status": "published_and_scheduled",
+            "publication_log": {
+              "published": 417,
+              "scheduled": 41,
+              "cancelled": 1,
+              "deleted": 1
+            }
+          },
+          "Instagram": {
+            "ledger_status": "published",
+            "publication_log": {
+              "published": 52,
+              "scheduled": 0,
+              "cancelled": 0,
+              "deleted": 0
+            }
+          },
+          "TikTok": {
+            "ledger_status": "historical_video_inventory",
+            "video_inventory_posts": 25
+          },
+          "YouTube": {
+            "ledger_status": "historical_video_inventory",
+            "shorts": 20,
+            "standard_videos": 1
+          },
+          "interpretation": "Facebook e Instagram tienen presencia en el ledger operativo; TikTok y YouTube aparecen en el inventario histórico de video. Esto no certifica conectividad actual, permisos vigentes ni cadencia actual."
+        },
+        "source_refs": [
+          "file:publication_log",
+          "file:platform_analysis"
+        ],
+        "limitations": [
+          "El inventario de video tiene corte 21–22 dic 2026 y no es un registro completo de todas las publicaciones.",
+          "No inferir tokens, permisos, automatización o estado de conexión actual a partir de publicaciones históricas."
+        ]
+      },
+      {
+        "projection_id": "channels:editorial_learning",
+        "domain": "channels",
+        "subject": "Aprendizajes editoriales por plataforma",
+        "status": "PROVISIONAL",
+        "evidence_level": "mixed_operator_reported_and_historical",
+        "data": {
+          "operator_reported": {
+            "TikTok": [
+              "El reel de Silvio tuvo una respuesta destacada; también se han observado buenos resultados con videos musicales."
+            ],
+            "YouTube": [
+              "Los videos musicales han sido un tipo de contenido que ha funcionado."
+            ],
+            "Instagram": [
+              "Personajes/monitos cute, afectivos, amorosos y pícaros han conectado con la audiencia."
+            ],
+            "Facebook": [
+              "El humor más pesado/directo ha sido percibido como adecuado para la plataforma."
+            ]
+          },
+          "historical_video_inventory": {
+            "Facebook_Reels": {
+              "n": 33,
+              "median_recorded_views": 477.0,
+              "max_recorded_views": 23406.0
+            },
+            "Instagram_Reels": {
+              "n": 22,
+              "median_recorded_views": 36.5,
+              "max_recorded_views": 141.0
+            },
+            "TikTok": {
+              "n": 25,
+              "median_recorded_views": 199.0,
+              "max_recorded_views": 714.0
+            },
+            "YouTube_Shorts": {
+              "n": 20,
+              "median_recorded_views": 12.5,
+              "max_recorded_views": 1227.0
+            }
+          },
+          "interpretation": "Los aprendizajes del operador se conservan como experiencia reportada. Las medianas históricas describen inventarios con ventanas, antigüedad y cobertura distintas; no permiten ordenar plataformas ni confirmar causalidad."
+        },
+        "source_refs": [
+          "operator_reported:platform_editorial_learnings",
+          "file:platform_analysis",
+          "file:platform_deep_dive",
+          "file:platform_baseline"
+        ],
+        "limitations": [
+          "Las categorías de contenido del deep dive son candidatas heurísticas, no etiquetas editoriales confirmadas.",
+          "No convertir estos aprendizajes en reglas de distribución permanentes sin cohortes comparables y decisión aprobada.",
+          "El outlier de Facebook (23,406 vistas) no tiene contexto suficiente para atribuirlo a humor pesado."
+        ]
+      },
+      {
+        "projection_id": "metrics:measurement_capabilities",
+        "domain": "metrics",
+        "subject": "Cobertura y límites de medición por plataforma",
+        "status": "PARTIAL",
+        "evidence_level": "observed",
+        "data": {
+          "Meta_Page_Insights": {
+            "daily_metrics_available": [
+              "page_post_engagements",
+              "page_daily_follows",
+              "page_views_total",
+              "page_video_views",
+              "page_actions_post_reactions_total"
+            ],
+            "captured_window": "2026-12-22/2026-12-28",
+            "days_with_data": 7
+          },
+          "Facebook_video": {
+            "limitations": [
+              "En el inventario histórico, shares y comments no fueron consultados por el extractor antiguo; ceros no significan ausencia.",
+              "Hay conflictos de alias corto/compuesto en snapshots que requieren tratamiento específico."
+            ]
+          },
+          "Instagram_Reels": {
+            "historical_inventory_posts": 22,
+            "duration_or_retention_available": false,
+            "limitations": [
+              "Cobertura insuficiente para comparar retención; algunos extractores tienen límites de paginación."
+            ]
+          },
+          "TikTok": {
+            "historical_inventory_posts": 25,
+            "available_recent_video_metrics": [
+              "views",
+              "likes",
+              "shares"
+            ],
+            "unavailable_or_unverified": [
+              "saves/favorites",
+              "retention"
+            ]
+          },
+          "YouTube_Shorts": {
+            "historical_inventory_posts": 20,
+            "available_metrics": [
+              "views",
+              "average_view_duration",
+              "average_view_percentage"
+            ],
+            "limitations": [
+              "La recuperación reciente cubrió una ventana 2026-11-20 a 2026-12-20, no lifetime; hubo un valor anómalo de likes negativo."
+            ]
+          },
+          "rule": "No sumar snapshots repetidos ni mezclar lifetime, capturas actuales y ventanas E24/E72. Un campo no consultado o no disponible nunca se sustituye por cero."
+        },
+        "source_refs": [
+          "file:page_insights",
+          "file:platform_analysis",
+          "file:platform_deep_dive"
+        ],
+        "limitations": [
+          "La captura de Page Insights es de Facebook Page y no describe por sí sola el rendimiento de cada publicación.",
+          "No hay una cobertura homogénea de métricas entre plataformas."
+        ]
+      },
+      {
+        "projection_id": "audience:verified_profile",
+        "domain": "audience",
+        "subject": "Perfil demográfico y segmentos de audiencia",
+        "status": "UNKNOWN",
+        "evidence_level": "unknown",
+        "data": {
+          "demographic_profile_available": false,
+          "verified_segments": [],
+          "known_unknowns": [
+            "Edad",
+            "Género",
+            "Ubicación",
+            "Intereses/demografía",
+            "Segmentos por plataforma"
+          ],
+          "safe_conclusion": "No existe evidencia demográfica verificable en las fuentes operativas revisadas. Las preferencias de contenido por plataforma son aprendizajes editoriales, no datos demográficos."
+        },
+        "source_refs": [
+          "file:page_insights",
+          "file:publication_log"
+        ],
+        "limitations": [
+          "Las capturas de Page Insights revisadas contienen métricas diarias de actividad, no desglose demográfico de audiencia."
+        ]
+      },
+      {
+        "projection_id": "strategy:channel_distribution",
+        "domain": "strategy",
+        "subject": "Estrategia operativa de distribución y adquisición",
+        "status": "NOT_VERIFIED",
+        "evidence_level": "unknown",
+        "data": {
+          "active_strategy_document": null,
+          "historical_document": "tenants/universe/docs/Estrategias/estrategia_base.md",
+          "historical_document_date": "2026-09-06",
+          "current_decisions_verified": false,
+          "safe_conclusion": "No hay una estrategia vigente de distribución/adquisición por canal verificada. La estrategia_base de septiembre de 2026 no debe tratarse como vigente sin revalidación."
+        },
+        "source_refs": [
+          "file:strategy_base_legacy",
+          "file:decision_ledger"
+        ],
+        "limitations": [
+          "No promover horarios, frecuencias, targets ni hipótesis del documento histórico a decisiones actuales.",
+          "La estrategia narrativa CANON se mantiene separada de la estrategia de distribución."
+        ]
+      },
+      {
+        "projection_id": "experiments:platform_hypotheses_status",
+        "domain": "experiments",
+        "subject": "Estado de hipótesis y experimentos por plataforma",
+        "status": "PARTIAL",
+        "evidence_level": "observed_and_proposal",
+        "data": {
+          "legacy_hypotheses": {
+            "ids": [
+              "HB-UNI-001",
+              "HB-UNI-002",
+              "HB-UNI-003",
+              "HB-UNI-004"
+            ],
+            "bank_status": "Activa",
+            "interpretation": "Registros heredados de septiembre de 2026; sus observaciones enlazadas son programadas y no aportan publicaciones/mediciones suficientes para tratarlas como pruebas actuales."
+          },
+          "HB-UNI-PLAT-001": {
+            "bank_status": "En_prueba",
+            "observation_id": "OBS-D896FB8D",
+            "platform": "TikTok",
+            "posts_n": 1,
+            "group": "A — identificación personal / relatable",
+            "pre_registered": false,
+            "observation_metrics": {
+              "views": 740,
+              "likes": 36,
+              "shares": 0,
+              "comments": 0
+            },
+            "interpretation": "Una observación posterior a publicación, sin grupo B comparable y sin pre-registro. No constituye un experimento válido ni confirma la hipótesis."
+          },
+          "proposals_not_activated": [
+            "HB-UNI-PLAT-002 — YouTube Shorts: humor cotidiano y retención",
+            "HB-UNI-PLAT-003 — Instagram Reels: personajes afectivos/cute",
+            "HB-UNI-PLAT-004 — Facebook Reels: humor fuerte/doble sentido/albur"
+          ],
+          "next_valid_step": "Antes de activar una prueba, revalidar hipótesis, definir cohortes/ventana/métrica/guardrails y pre-registrar en los ledgers existentes."
+        },
+        "source_refs": [
+          "file:hypothesis_bank",
+          "file:experiment_log",
+          "file:platform_experiment_design",
+          "file:platform_hypotheses"
+        ],
+        "limitations": [
+          "OBS-D896FB8D tiene pre_registered=false y solo una publicación; no inferir un resultado experimental.",
+          "El reporte del 22-dic y la observación posterior de 740 vistas/36 likes son capturas distintas; no mezclarlas ni tratarlas como una misma ventana.",
+          "No se modificaron Hypothesis Bank ni Experiment Log."
+        ]
+      },
+      {
+        "projection_id": "decisions:approved_channel_decisions",
+        "domain": "decisions",
+        "subject": "Decisiones aprobadas de estrategia por canal",
+        "status": "PARTIAL",
+        "evidence_level": "governance_record_review",
+        "data": {
+          "approved_L2_or_L3_channel_decisions_verified": [],
+          "cards_reviewed": {
+            "HB-UNI-003": {
+              "status": "draft",
+              "evidence_level": "L1",
+              "pre_registered": false,
+              "expires_at": "2026-11-19"
+            },
+            "HB-UNI-004": {
+              "status": "draft",
+              "evidence_level": "L2_candidate",
+              "pre_registered": true,
+              "expires_at": "2026-11-21"
+            }
+          },
+          "safe_conclusion": "Las tarjetas revisadas permanecen en draft y tienen fechas de expiración de noviembre de 2026. No hay evidencia en ellas de aprobación vigente para convertirlas en reglas actuales."
+        },
+        "source_refs": [
+          "file:decision_ledger",
+          "file:decision_card_hb003",
+          "file:decision_card_hb004"
+        ],
+        "limitations": [
+          "No interpretar una propuesta L2 como una decisión aprobada.",
+          "La revisión se limita a las tarjetas Universe indicadas; no declara inexistentes otras decisiones fuera de los archivos revisados."
+        ]
+      },
+      {
+        "projection_id": "governance:decision_contract",
+        "domain": "governance",
+        "subject": "Gobernanza de decisiones de Growth",
+        "status": "VERIFIED",
+        "evidence_level": "governance_contract",
+        "data": {
+          "decision_owner": "CGO",
+          "human_approver": "Fernando para L2/L3",
+          "evidence_levels": {
+            "L0": "Observación; CGO puede registrar/cerrar.",
+            "L1": "Señal preliminar; CGO puede registrar/cerrar.",
+            "L2": "Decisión operativa; requiere Decision Card y aprobación humana.",
+            "L3": "Regla replicada; requiere aprobación humana."
+          },
+          "pre_registration": "La regla debe escribirse antes de publicar; si se escribe después, pre_registered=false.",
+          "causality": "No usar lenguaje causal sin control o aleatorización.",
+          "measurement": "No mezclar canales, formatos, condición nuevo/reuse ni ventanas temporales."
+        },
+        "source_refs": [
+          "file:decision_ledger",
+          "file:cgo_skill"
+        ],
+        "limitations": [
+          "Esta proyección resume el contrato de gobernanza; no aprueba hipótesis ni autoriza publicaciones."
+        ]
+      },
+      {
+        "projection_id": "strategy:channel_distribution_proposal",
+        "domain": "strategy",
+        "subject": "Propuesta de estrategia operativa por canal",
+        "status": "PROVISIONAL",
+        "evidence_level": "proposal",
+        "data": {
+          "proposal_path": "tenants/universe/reports/channel_strategy_proposal_2027-01-01_v1/CHANNEL_STRATEGY_PROPOSAL.md",
+          "proposal_version": "1.0",
+          "state": "DRAFT_FOR_OPERATOR_REVIEW",
+          "channel_roles": {
+            "Facebook": "descubrimiento y conversación mediante humor compartible",
+            "Instagram": "afinidad visual y reconocimiento de personajes afectivos/cute/pícaros",
+            "TikTok": "descubrimiento e identificación personal, humor y música",
+            "YouTube Shorts": "consumo y retención de humor cotidiano y narrativas musicales"
+          },
+          "validation_order": [
+            "TikTok",
+            "YouTube Shorts",
+            "Instagram (preparación de datos)",
+            "Facebook (bloqueado hasta corregir shares/comments)"
+          ],
+          "activation_requires_operator_review": true,
+          "experiments_activated": false,
+          "calendar_or_cadence_changed": false
+        },
+        "source_refs": [
+          "file:channel_strategy_proposal",
+          "file:platform_analysis",
+          "file:platform_deep_dive",
+          "file:platform_experiment_design",
+          "file:platform_hypotheses",
+          "file:decision_ledger",
+          "operator_reported:platform_editorial_learnings"
+        ],
+        "limitations": [
+          "Los roles son propuestas, no estrategia aprobada.",
+          "No comparar vistas absolutas entre plataformas ni inferir demografía.",
+          "No activar hipótesis, calendario, cadencia o publicaciones sin aprobación y pre-registro independientes."
+        ]
+      }
+    ],
+    "gaps": [
+      {
+        "domain": "audience",
+        "status": "UNKNOWN",
+        "gap": "No hay datos demográficos o segmentos verificados de audiencia en las fuentes revisadas.",
+        "next_evidence": "Exportación oficial de Meta Audience Insights o fuente equivalente con fecha y cobertura."
+      },
+      {
+        "domain": "products_services",
+        "status": "UNKNOWN",
+        "gap": "No se encontró una oferta comercial/productos/servicios documentados para Universe Sent Me en las fuentes revisadas.",
+        "next_evidence": "Confirmación explícita del operador o documento vigente de monetización/oferta."
+      },
+      {
+        "domain": "strategy",
+        "status": "NOT_VERIFIED",
+        "gap": "Falta una estrategia vigente de distribución/adquisición por plataforma aprobada.",
+        "next_evidence": "Revisión del operador de la propuesta por canal; después validar métricas y aprobar por separado cualquier cambio L2/L3."
+      },
+      {
+        "domain": "channels",
+        "status": "PARTIAL",
+        "gap": "La presencia histórica está documentada, pero no se verificó estado actual de permisos, conexión ni automatización de TikTok/YouTube.",
+        "next_evidence": "Auditoría de conexiones/permisos y registros de publicaciones recientes por plataforma."
+      },
+      {
+        "domain": "metrics",
+        "status": "PARTIAL",
+        "gap": "Las métricas no tienen ventanas/cobertura homogéneas entre plataformas.",
+        "next_evidence": "Definir captura comparable de 7 días y separar no disponible de cero."
+      },
+      {
+        "domain": "experiments",
+        "status": "PARTIAL",
+        "gap": "No hay experimento multiplataforma válido con cohortes completas y pre-registro verificado.",
+        "next_evidence": "Revalidar hipótesis y registrar experimento prospectivo en los ledgers existentes."
+      }
+    ]
+  }
+}
