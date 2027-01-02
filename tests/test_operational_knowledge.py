@@ -88,7 +88,7 @@ def test_resolver_rejects_operator_source_with_file_claim(tmp_path):
     assert "must not claim" in result["rejected"][0]["reason"]
 
 
-def test_universe_channel_strategy_remains_proposal_until_operator_review(tmp_path):
+def test_universe_channel_strategy_remains_proposal_until_operator_review():
     import json
     from pathlib import Path
 
